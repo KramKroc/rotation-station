@@ -345,7 +345,7 @@ const SEED_STARTERS=[4,5,6,7,8],SEED_CLOSERS=[4,5,6,7,8],SEED_BH=[4,5,8,13],SEED
 const TEAM_DEFAULT={teamName:"Us",teamFull:"My Team"};
 const APP_NAME="Rotation Station",ABOUT={tip:"https://ko-fi.com/rotationstation",tipLabel:"Buy me a coffee",contact:"",site:"https://kramkroc.github.io/rotation-station/"};
 /*SEED-END*/
-const DEF_CFG={tierMins:{1:20,2:15,3:10,4:6},quarterMins:8,shiftLength:4,panelMax:12,strongFloor:3,closerLockSeconds:240,otLengthMins:4,lockOT:true,hotBonusMode:false,hotBonusMins:3,devFloorMins:4,coldTrimMins:2,miniSubs:1,readySecs:60,onTimeSecs:45,restMaxMins:8,foulAware:'gentle',spreadLow:true,t1Floor:2,catchUp:2,haptics:'strong',flash:true,tableWait:true,maxSubs:3,maxSubsBreaks:true,minStint:0,bhFloor:1,sound:'auto',passerelle:false,...TEAM_DEFAULT};
+const DEF_CFG={tierMins:{1:20,2:15,3:10,4:6},quarterMins:8,shiftLength:4,panelMax:12,strongFloor:3,closerLockSeconds:240,otLengthMins:4,lockOT:true,hotBonusMode:false,hotBonusMins:3,devFloorMins:4,coldTrimMins:2,miniSubs:1,readySecs:60,onTimeSecs:45,restMaxMins:8,foulAware:'gentle',spreadLow:true,t1Floor:2,catchUp:2,haptics:'strong',flash:true,tableWait:true,maxSubs:3,maxSubsBreaks:true,minStint:0,bhFloor:1,fwdFloor:0,sound:'auto',passerelle:false,...TEAM_DEFAULT};
 const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
 const blankStat=()=>({playedSeconds:0,periodSplit:[],fouls:0,consecutiveSeconds:0,fouledOut:false});
 
@@ -424,7 +424,7 @@ function copyPlayer(tid,pid){
   const src=tid===TM.cur?null:teamInfo(tid).roster.find(p=>p.id===pid);if(!src)return null;
   const nonum=!!numHolder(src.num);   // their number is taken here: they come without one, and tip-off waits until they have one one
   let id='x'+Date.now().toString(36),n=0;while(S.roster.some(p=>p.id===id))id='x'+Date.now().toString(36)+(++n);
-  S.roster.push({id,num:nonum?null:src.num,name:src.name,tier:src.tier,active:true,starter:false,bh:!!src.bh,hot:false,cold:false});st(id);replan();save();
+  S.roster.push({id,num:nonum?null:src.num,name:src.name,tier:src.tier,active:true,starter:false,bh:!!src.bh,...(src.pos?{pos:src.pos}:{}),hot:false,cold:false});st(id);replan();save();
   return {id,nonum};
 }
 const noNum=()=>S.roster.filter(p=>p.active&&p.num==null);
@@ -700,6 +700,9 @@ function inLockBlock(b){if(scrim())return false;const L=b.p===4?qGridOf(4).lock:
 function bhPool(){const av=availList(),pt=protectedTier(),hi=av.filter(p=>p.bh&&!(pt>=3&&p.tier===pt));return hi.length?hi:av.filter(p=>p.bh)}
 const isBHp=p=>!!p&&bhPool().includes(p);
 function bhFloorEff(){const f=+S.config.bhFloor||0;return Math.min(f,bhPool().length)}
+const POS=['','G','F','GF'],posLbl=p=>({G:'G',F:'F',GF:'G/F'})[p&&p.pos]||'',isFwd=p=>!!p&&(p.pos==='F'||p.pos==='GF');   // position: G/F counts as a forward
+const fwdPool=()=>availList().filter(isFwd);
+function fwdFloorEff(){return scrim()?0:Math.min(+S.config.fwdFloor||0,fwdPool().length)}   // a strong preference, not in a scrimmage
 // T1 floor, limited to what the T1s' targets pay for: keeping that many T1s on all game mustn't put them, on average,
 // more than half a block past their targets (2 T1s on 19.5 of 28 min can cover a floor of 1, not 2: that would be all game)
 function t1FloorEff(T){const f=+S.config.t1Floor||0;if(!f)return 0;T=T||targets();
@@ -723,7 +726,7 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
     const starters=S.roster.filter(p=>p.starter&&ids.has(p.id)&&cp(p.id,1)).map(p=>p.id).slice(0,5);
     if(starters.length)forced[fut[0].key]=starters;
   }
-  const firstKey=fut[0]&&fut[0].key,floor=S.config.strongFloor,t1Floor=t1FloorEff(T),bhF=bhFloorEff(),bhSet=new Set(bhPool().map(p=>p.id)),isBH=id=>bhSet.has(id);
+  const firstKey=fut[0]&&fut[0].key,floor=S.config.strongFloor,t1Floor=t1FloorEff(T),bhF=bhFloorEff(),bhSet=new Set(bhPool().map(p=>p.id)),isBH=id=>bhSet.has(id),fwF=fwdFloorEff(),fwSet=new Set(fwdPool().map(p=>p.id)),isFW=id=>fwSet.has(id),FWB=3000;
   const pt0=protectedTier(),lowT=S.config.spreadLow&&pt0>=3?pt0:0,LOWPEN=450;   // keep the lowest tier (T4s) on court one at a time where possible
   // fair-share pacing: score = minutes still owed minus what they'd still be owed if they were exactly on pace
   const isLock=b=>lockKeys.has(b.key);
@@ -802,8 +805,9 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
             if(strong<Math.min(floor,strongBase))return;
             const t1n=t1Base-(tierOf(o)===1)+(p.tier===1);if(t1n<Math.min(t1At(b),t1Base))return;
             const bhB=base.filter(isBH).length,bhn=bhB-isBH(o)+isBH(p.id);if(bhn<Math.min(bhF,bhB))return;
-            const lb=lowAt(b),pen=lb&&p.tier===lb?LOWPEN*base.filter(x=>x!==o&&tierOf(x)===lb).length:0;
-            if(sc[p.id]-sc[o]-pen>gain){gain=sc[p.id]-sc[o]-pen;best=[o,p.id]}})});
+            const fwB=base.filter(isFW).length,fwn=fwB-isFW(o)+isFW(p.id);if(fwn<Math.min(fwF,fwB))return;
+            const lb=lowAt(b),pen=lb&&p.tier===lb?LOWPEN*base.filter(x=>x!==o&&tierOf(x)===lb).length:0,fup=fwB<fwF&&fwn>fwB?FWB:0;   // short of forwards: bringing one on is worth a sub
+            if(sc[p.id]-sc[o]-pen+fup>gain){gain=sc[p.id]-sc[o]-pen+fup;best=[o,p.id]}})});
         const chosen=best?base.map(x=>x===best[0]?best[1]:x):base.slice();
         chosen.forEach(id=>R[id]-=b.dur);plan[b.key]=chosen;midSet(b,chosen);prev=chosen;av.forEach(p=>consec[p.id]=chosen.includes(p.id)?consec[p.id]+b.dur:0);return;
       }
@@ -820,6 +824,8 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
     let bh=chosen.filter(isBH).length;
     const lastBH=x=>x.p.tier===lowT||barAt(b)&&weak(x.p.id);
     for(const x of [...rest.filter(x=>!lastBH(x)),...rest.filter(lastBH)]){if(chosen.length>=5||bh>=bhF)break;if(isBH(x.p.id)&&!chosen.includes(x.p.id)){take(x);bh++}}   // someone to bring the ball up (a lowest-tier ball-handler only if no one else can)
+    let fwN=chosen.filter(isFW).length;
+    for(const x of [...rest.filter(x=>!lastBH(x)),...rest.filter(lastBH)]){if(chosen.length>=5||fwN>=fwF)break;if(isFW(x.p.id)&&!chosen.includes(x.p.id)){take(x);fwN++}}   // forwards floor, the same way
     let strong=chosen.filter(id=>tierOf(id)<=2).length;
     for(const x of rest){if(chosen.length>=5||strong>=floor)break;if(x.p.tier<=2&&!chosen.includes(x.p.id)){take(x);strong++}}
     while(chosen.length<5){   // fill the rest one at a time, so a 2nd lowest-tier player costs them their place unless they're really owed it
@@ -841,9 +847,10 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
             if(s1-(tierOf(o)<=2)+(p.tier<=2)<Math.min(floor,Math.max(s1,0)))return;
             if(t1n-(tierOf(o)===1)+(p.tier===1)<Math.min(t1At(b),t1n))return;
             {const bh0=lu.filter(isBH).length;if(bh0-isBH(o)+isBH(p.id)<Math.min(bhF,bh0))return}
+            const fw0=lu.filter(isFW).length,fw1=fw0-isFW(o)+isFW(p.id);if(fw1<Math.min(fwF,fw0))return;
             const lb=lowAt(b),others=lb?lu.filter(x=>x!==o&&tierOf(x)===lb).length:0,pen=lb&&p.tier===lb?LOWPEN*others:0,relief=lb&&tierOf(o)===lb&&p.tier!==lb?LOWPEN*others:0;   // splitting up two lowest-tier players is worth a swap
             const over=id=>Math.max(0,b.dur-Math.max(0,R[id]));   // seconds past their target if they play this block
-            const g=sc[p.id]-sc[o]-pen+relief+OVW*(over(o)-over(p.id))+(K===2&&p.tier===pt0&&pt0>=3&&R[p.id]>0?R[p.id]*fracOf(p.id):0)+(barAt(b)&&weak(o)?BARPEN:0)+(chosen.includes(p.id)?1:0);   // tie-break toward the unconstrained choice
+            const g=sc[p.id]-sc[o]-pen+relief+OVW*(over(o)-over(p.id))+(K===2&&p.tier===pt0&&pt0>=3&&R[p.id]>0?R[p.id]*fracOf(p.id):0)+(barAt(b)&&weak(o)?BARPEN:0)+(fw0<fwF&&fw1>fw0?FWB:0)+(chosen.includes(p.id)?1:0);   // tie-break toward the unconstrained choice
             if(g>gain){gain=g;best=[o,p.id]}})});
         if(!best)break;lu[lu.indexOf(best[0])]=best[1];
       }
@@ -861,6 +868,7 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
       if(lu.filter(id=>tierOf(id)<=2).length<Math.min(floor,was.filter(id=>tierOf(id)<=2).length))return false;
       if(lu.filter(id=>tierOf(id)===1).length<Math.min(soft?Math.min(1,t1At(b)):t1At(b),was.filter(id=>tierOf(id)===1).length))return false;
       if(lu.filter(isBH).length<Math.min(bhF,was.filter(isBH).length))return false;
+      if(lu.filter(isFW).length<Math.min(fwF,was.filter(isFW).length))return false;
       if(lowAt(b)&&lu.filter(id=>tierOf(id)===lowT).length>1)return false;
       if(barAt(b)&&lu.filter(weak).length>was.filter(weak).length)return false;
       if(G){
@@ -992,7 +1000,7 @@ function chooseHalves(T){
   return halves;
 }
 // what the plan depends on apart from the clock and the subs made (a change here gets a fresh plan)
-const planSig=()=>JSON.stringify([availList().map(p=>[p.id,p.tier,st(p.id).fouls,!!p.hot,p.hotUntil||0,!!p.cold,!!p.bh]),S.config,S.closersIds,S.pinned,S.moves,S.periods,S.adj,(pGroups()||{}).g,...(focusLean()?[S.match.focus]:[])]);   // focus only when on, so saves from before 2.25 keep their plan
+const planSig=()=>JSON.stringify([availList().map(p=>[p.id,p.tier,st(p.id).fouls,!!p.hot,p.hotUntil||0,!!p.cold,!!p.bh]),S.config,S.closersIds,S.pinned,S.moves,S.periods,S.adj,(pGroups()||{}).g,...(focusLean()?[S.match.focus]:[]),...(+S.config.fwdFloor?[fwdPool().map(p=>p.id)]:[])]);   // focus only when on, so saves from before 2.25 keep their plan
 function replan(){
   const now=elapsedAbs(),av=availList(),ids=new Set(av.map(p=>p.id));
   S.onCourtIds=S.onCourtIds.filter(id=>ids.has(id));
@@ -1487,7 +1495,7 @@ function importGame(text,date,opp,us,them){
 }
 // backup: the season, the squad and the settings as one text block to paste somewhere safe (WhatsApp, the project)
 function backupText(){
-  const o={v:1,app:APP_VERSION,made:new Date().toISOString(),team:tfull(),season:seasonLoad(),roster:S.roster.map(p=>({id:p.id,num:p.num,name:p.name,tier:p.tier,active:p.active,starter:!!p.starter,bh:!!p.bh,capt:!!p.capt})),config:S.config,closersIds:S.closersIds};
+  const o={v:1,app:APP_VERSION,made:new Date().toISOString(),team:tfull(),season:seasonLoad(),roster:S.roster.map(p=>({id:p.id,num:p.num,name:p.name,tier:p.tier,active:p.active,starter:!!p.starter,bh:!!p.bh,capt:!!p.capt,...(p.pos?{pos:p.pos}:{})})),config:S.config,closersIds:S.closersIds};
   return 'PUMAS-BACKUP-1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 }
 function readBackup(text){
@@ -1511,7 +1519,7 @@ function restoreBackup(text,squad){
 }
 // Setup = squad + team + every setting, without the season: for a second device or an assistant coach
 function setupText(){
-  const o={v:1,kind:'setup',app:APP_VERSION,made:new Date().toISOString(),roster:S.roster.map(p=>({id:p.id,num:p.num,name:p.name,tier:p.tier,active:p.active,starter:!!p.starter,bh:!!p.bh,capt:!!p.capt})),config:S.config,closersIds:S.closersIds};
+  const o={v:1,kind:'setup',app:APP_VERSION,made:new Date().toISOString(),roster:S.roster.map(p=>({id:p.id,num:p.num,name:p.name,tier:p.tier,active:p.active,starter:!!p.starter,bh:!!p.bh,capt:!!p.capt,...(p.pos?{pos:p.pos}:{})})),config:S.config,closersIds:S.closersIds};
   return 'PUMAS-SETUP-1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 }
 function readSetup(text){
@@ -1524,7 +1532,7 @@ function applySetup(text){
   if(!o){const b=readBackup(text);if(b&&Array.isArray(b.roster)&&b.roster.length){o=b;fromBackup=true}}
   if(!o)return null;if(S.started)return {err:'started'};
   const seen=new Set();
-  S.roster=o.roster.filter(p=>p&&p.id!=null&&!seen.has(String(p.id))&&seen.add(String(p.id))).map(p=>({id:String(p.id),num:Math.max(0,parseInt(p.num,10)||0),name:String(p.name||'').slice(0,40)||('#'+(p.num??'?')),tier:[1,2,3,4].includes(+p.tier)?+p.tier:2,active:p.active!==false,starter:!!p.starter,bh:!!p.bh,capt:!!p.capt,hot:false,cold:false}));
+  S.roster=o.roster.filter(p=>p&&p.id!=null&&!seen.has(String(p.id))&&seen.add(String(p.id))).map(p=>({id:String(p.id),num:Math.max(0,parseInt(p.num,10)||0),name:String(p.name||'').slice(0,40)||('#'+(p.num??'?')),tier:[1,2,3,4].includes(+p.tier)?+p.tier:2,active:p.active!==false,starter:!!p.starter,bh:!!p.bh,capt:!!p.capt,...(POS.includes(p.pos)&&p.pos?{pos:p.pos}:{}),hot:false,cold:false}));
   S.roster.forEach(p=>st(p.id));
   S.config={...DEF_CFG,...o.config,tierMins:{...DEF_CFG.tierMins,...(o.config||{}).tierMins}};
   devApply();S.closersIds=(o.closersIds||[]).filter(id=>S.roster.some(p=>p.id===id));S.plan={};S.fixed={};S.applied={};S.halves={};S.pinned={};S.moves={};S.adj={};
@@ -1757,6 +1765,9 @@ function swapWhy(a,b){const f=bhFloorEff(),K=+S.config.maxSubs||0,sw=new Set(swa
   if(f)for(const x of swapBlocks()){const lu=S.plan[x.key]||[];if(lu.includes(a)===lu.includes(b))continue;
     const n0=lu.filter(id=>isBHp(P(id))).length,n1=nu(x).filter(id=>isBHp(P(id))).length;
     if(n1<Math.min(f,n0))return `${blockLabel(x)} would have ${n1?'only '+n1:'no'} ball-handler${n1===1?'':'s'} on court (the floor is ${f}).`}
+  {const ff=fwdFloorEff();if(ff)for(const x of swapBlocks()){const lu=S.plan[x.key]||[];if(lu.includes(a)===lu.includes(b))continue;
+    const n0=lu.filter(id=>isFwd(P(id))).length,n1=nu(x).filter(id=>isFwd(P(id))).length;
+    if(n1<Math.min(ff,n0))return `${blockLabel(x)} would have ${n1?'only '+n1:'no'} forward${n1===1?'':'s'} on court (the minimum is ${ff}).`}}
   if(K){let p0=S.started?S.onCourtIds.slice():null,p1=p0;
     for(const x of blocksAll().filter(x=>x.abs0>=now)){const l0=S.plan[x.key]||[],l1=nu(x);
       if(p0&&p0.length===5&&!S.fixed[x.key]&&!inLockBlock(x)&&(x.s!==0||S.config.maxSubsBreaks!==false)&&!(G&&x.p<=2)){
@@ -1976,6 +1987,7 @@ function viewLive(){
     ${strongOn<floor&&on.length?`<span class="chip warn">⚠️ Low core &lt;${floor}</span>`:''}
     ${t1F&&t1On<t1F&&on.length===5&&S.started?`<span class="chip warn">⚠️ ${t1On} T1 on</span>`:''}
     ${bhFloorEff()&&on.length===5&&S.started&&!S.finished&&on.filter(isBHp).length<bhFloorEff()?`<span class="chip warn">⚠️ No ball-handler on</span>`:''}
+    ${(()=>{const ff=fwdFloorEff(),n=on.filter(isFwd).length;return ff&&on.length===5&&S.started&&!S.finished&&n<ff?`<span class="chip warn">⚠️ ${n} forward${n===1?'':'s'} on</span>`:''})()}
     ${on.length<5&&S.started&&!S.finished?`<span class="chip bad">${on.length} on court</span>`:''}
     ${S.match.practice?`<span class="chip acc">${scrim()?'Scrimmage':'Practice'}</span>`:''}
     ${S.started&&!S.finished?(ui.awake!=='none'?'<span class="chip go" title="Screen kept on">☀ Screen on</span>':'<button class="chip warn" data-act="sheet:awake">⚠ Screen may sleep</button>'):''}
@@ -2053,7 +2065,7 @@ function halfTimeCard(){
 function rotationSheet(){
   const T=targets(),B=blocksAll(),PG=pGroups(),rows=S.roster.filter(p=>p.active&&!st(p.id).fouledOut).sort((a,b)=>a.tier-b.tier||a.num-b.num);
   const head='<th>#</th><th>Player</th><th>T</th>'+B.map(b=>`<th class="${b.s===0&&!b.half?'q':''}">${b.half===2?'↳':''}${qLabel(b.p)}<br>${mmssShort(S.periods[b.p-1]-b.s)}${inLockBlock(b)?' 🔒':''}</th>`).join('')+'<th>Target</th><th>Fouls</th>';
-  const body=rows.map(p=>`<tr><td><b>${p.num}</b></td><td class="n">${esc(p.name)}${esc(captTag(p))}${p.bh?' (BH)':''}${S.closersIds.includes(p.id)?' ©':''}${PG?' · '+({1:'Q1',2:'Q2',0:'no 2nd half'})[PG.g[p.id]]:''}</td><td>${p.tier}</td>`+B.map(b=>{const on=(S.plan[b.key]||[]).includes(p.id);return `<td class="${on?'on':''} ${b.s===0&&!b.half?'q':''}">${on?'●':''}</td>`}).join('')+`<td>${m1(T[p.id]||0)}</td><td class="boxes">☐☐☐☐☐</td></tr>`).join('');
+  const body=rows.map(p=>`<tr><td><b>${p.num}</b></td><td class="n">${esc(p.name)}${esc(captTag(p))}${p.bh?' (BH)':''}${p.pos?' '+posLbl(p):''}${S.closersIds.includes(p.id)?' ©':''}${PG?' · '+({1:'Q1',2:'Q2',0:'no 2nd half'})[PG.g[p.id]]:''}</td><td>${p.tier}</td>`+B.map(b=>{const on=(S.plan[b.key]||[]).includes(p.id);return `<td class="${on?'on':''} ${b.s===0&&!b.half?'q':''}">${on?'●':''}</td>`}).join('')+`<td>${m1(T[p.id]||0)}</td><td class="boxes">☐☐☐☐☐</td></tr>`).join('');
   const q=S.periods.slice(0,NREG()).map((_,i)=>`<tr><td>${qLabel(i+1)}</td><td class="boxes">☐☐☐☐ ☐</td><td class="boxes">☐☐☐☐ ☐</td></tr>`).join('');
   return `<div class="pbar"><button data-act="printgo">🖨 Print</button><button class="g" data-act="printclose">Close</button></div>
   <h1>${esc(tfull())}${S.match.opp?' vs '+esc(S.match.opp):''}</h1>
@@ -2079,11 +2091,12 @@ function viewPlan(){
     `<td>${m1(T[p.id]||0)}</td><td>${m1(pl)}</td><td class="${Math.abs(d)>S.config.shiftLength/2+0.01?'lowcore':'muted'}">${d>=0?'+':''}${m1(d)}</td></tr>`}).join('');
   const t1row='<tr><td class="muted">T1s on</td>'+B.map(b=>{const c=(S.plan[b.key]||[]).filter(id=>tierOf(id)===1).length;return `<td class="${cls(b)} ${c<t1FloorAt(b.p,T)?'lowcore':'muted'}">${c}</td>`}).join('')+'<td></td><td></td><td></td></tr>';
   const bhrow=bhFloorEff()?'<tr><td class="muted">Ball-handlers</td>'+B.map(b=>{const c=(S.plan[b.key]||[]).filter(id=>isBHp(P(id))).length;return `<td class="${cls(b)} ${c<bhFloorEff()?'lowcore':'muted'}">${c}</td>`}).join('')+'<td></td><td></td><td></td></tr>':'';
+  const fwrow=fwdFloorEff()?'<tr><td class="muted">Forwards</td>'+B.map(b=>{const c=(S.plan[b.key]||[]).filter(id=>isFwd(P(id))).length;return `<td class="${cls(b)} ${c<fwdFloorEff()?'lowcore':'muted'}">${c}</td>`}).join('')+'<td></td><td></td><td></td></tr>':'';
   const core='<tr><td class="muted">Core (T1+T2)</td>'+B.map(b=>{const c=(S.plan[b.key]||[]).filter(id=>tierOf(id)<=2).length;return `<td class="${cls(b)} ${c<S.config.strongFloor?'lowcore':'muted'}">${c}</td>`}).join('')+'<td></td><td></td><td></td></tr>';
   return `<h2>Rotation plan</h2>${coreWarn()?`<div class="banner pause fdb"><span>⚠ ${esc(coreWarn())}</span><div class="pbtns"><button class="btn sm" data-act="cfg:strongFloor:${coreShort(baseTargets()).floor-1}">Set core floor to ${coreShort(baseTargets()).floor-1}</button></div></div>`:''}
   <div class="legend"><span>↳ = mini sub (one change mid-block)</span><span><i style="background:var(--t1)"></i>T1 Core</span><span><i style="background:var(--t2)"></i>T2 Rotation</span><span><i style="background:var(--t3)"></i>T3 Development</span><span><i style="background:var(--t4)"></i>T4 Emerging</span><span>🔒 Closers block</span><span>📌 Lineup you locked</span><span>* Change time moved</span></div>
   ${focusLean()?`<p class="note" style="margin-top:0"><b>Quarter focus ${esc(focusText())}</b>${S.focusDropped?': no room in this game without costing minutes, so the plan is as normal.':` · T1/T2 on court: ${coreByQ()}.`} <button class="btn sm ghost" data-act="sheet:focus">Change</button></p>`:S.finished||scrim()?'':`<p class="note" style="margin-top:0"><button class="btn sm" data-act="sheet:focus">◎ Quarter focus</button> Give the strongest line-ups to the quarters you pick, e.g. Q3 + Q4. Nobody’s minutes change.</p>`}<p class="note" style="margin-top:0">${S.finished?'':`<button class="btn sm" data-act="swap">⇄ Swap court time</button> Tap a player’s name to swap their slots with a teammate in the same tier. `}Tap a block's time to lock its lineup or move the change earlier or later.${PG?` <b>Passerelle:</b> Q1 group ${PG.n1}, Q2 group ${PG.n2} (change them on the <button class="btn sm ghost" data-act="sheet:gameday">Game-day sheet</button>).`:''}</p>${pShort()?`<p class="note" style="color:var(--warn)">⚠ ${esc(pShort())}</p>`:''}
-  <div class="tbl"><table class="pg"><thead><tr>${head}</tr></thead><tbody>${body}${t1row}${bhrow}${core}</tbody></table></div>
+  <div class="tbl"><table class="pg"><thead><tr>${head}</tr></thead><tbody>${body}${t1row}${bhrow}${fwrow}${core}</tbody></table></div>
   <h2>Rotation card</h2>
   <p class="note" style="margin-top:0">The plan as plain text for an assistant or the bench. Copy it into WhatsApp before the game; it updates as the plan changes.</p>
   <div class="grid2" style="margin-top:8px"><button class="btn pri" data-act="copy:rotcard">Copy rotation card</button><button class="btn" data-act="print">🖨 Rotation sheet</button></div>
@@ -2132,6 +2145,7 @@ function viewSetup(){
     <td><button class="tog c" data-act="starter:${p.id}" aria-pressed="${!!p.starter}">S</button></td>
     <td><button class="tog c" data-act="closer:${p.id}" aria-pressed="${S.closersIds.includes(p.id)}">C</button></td>
     <td><button class="tog c" data-act="bh:${p.id}" aria-pressed="${!!p.bh}" aria-label="Ball-handler">BH</button></td>
+    <td><button class="tog c" data-act="pos:${p.id}" aria-pressed="${!!p.pos}" aria-label="Position: ${({G:'guard',F:'forward',GF:'guard or forward'})[p.pos]||'not set'} (tap to change)" style="min-width:44px">${posLbl(p)||'–'}</button></td>
     <td>${p.active&&!st(p.id).fouledOut?m1(T[p.id]||0)+'m'+(CU.give[p.id]?` <span class="trk short small">+${m1(CU.give[p.id])} catch-up</span>`:CU.take[p.id]?` <span class="muted small">−${m1(CU.take[p.id])}</span>`:''):'—'}</td>
     <td>${!S.started||played(p.id)===0?`<button class="tog c" data-act="askdel:${p.id}" aria-label="Remove from squad">✕</button>`:''}</td></tr>`).join('');
   const cw=coreWarn(),onoff=v=>v?'on':'off',anyN=v=>v?String(v):'any';
@@ -2140,7 +2154,7 @@ function viewSetup(){
   <button class="btn pri" style="width:100%;margin:6px 0 10px" data-act="sheet:gameday">⚡ Game-day setup — who's here, starters, opponent</button>
   <h3 class="grp">This team</h3>
   ${sec('squad','Squad &amp; tiers',`${availList().length} here · starters ${nStart}/5 · closers ${nClose}/5`,`  <div class="status"><span class="chip ${nStart===5?'go':'warn'}">Starters ${nStart}/5</span><span class="chip ${nClose===5?'go':'warn'}">Closers ${nClose}/5</span><span class="chip ${panelOver()?'warn':'acc'}">${availList().length} active${panelOver()?' · limit '+panelMax():''}</span>${noNum().length?`<span class="chip warn">${noNum().length} need${noNum().length===1?'s':''} a number</span>`:''}${pShort()?'<span class="chip warn">Passerelle needs 10</span>':''}</div>
-  <div class="tbl" style="margin-top:8px"><table><thead><tr><th>#</th><th>Name</th><th>Tier</th><th>Here</th><th>Start</th><th>Close</th><th>Ball</th><th>Target</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="tbl" style="margin-top:8px"><table><thead><tr><th>#</th><th>Name</th><th>Tier</th><th>Here</th><th>Start</th><th>Close</th><th>Ball</th><th>Pos</th><th>Target</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="pbtns" style="margin-top:8px"><button class="btn" data-act="${teamBusy()?'askadd:new':'addplayer'}">+ Add player</button>${TM.ids.length>1?`<button class="btn" data-act="${teamBusy()?'askadd:copy':'sheet:copyp'}">+ From another team</button>`:''}</div>
   <div class="field" style="margin-top:10px"><label>Match-day limit</label>${seg('panelMax',[0,10,12,15],c.panelMax,o=>o?String(o):'Off')}<span class="muted small">Most leagues allow 12 on the scoresheet. With a bigger squad, the game-day list counts who's picked, warns if it's too many, and records who sat out so you can rotate it fairly.</span></div>
   <p class="note">Set the rough minutes per tier below; the app rounds each target to the half-minute. ✕ removes a player from the squad for good (their season minutes stay in the season table). For one game, use "Out" instead. Marking someone "Out" mid-game redistributes their remaining minutes and keeps what they have already played.</p>
@@ -2159,10 +2173,11 @@ function viewSetup(){
   <h3>Season</h3><div class="fields">
     <div class="field"><label>Season catch-up</label>${seg('catchUp',[0,1,2,3],+c.catchUp||0,o=>o?'up to '+o+' min':'Off')}<span class="muted small">Players behind their season minutes get some back this game, taken from T1s first. Practice games don't count.</span></div>
   </div>`)}
-  ${sec('court','Who\'s on court',`core ${c.strongFloor} · T1s ${anyN(c.t1Floor)}${t1FloorEff()<(+c.t1Floor||0)?' ('+t1FloorEff()+' today)':''} · ball-handlers ${anyN(+c.bhFloor)}`,`<div class="fields">
+  ${sec('court','Who\'s on court',`core ${c.strongFloor} · T1s ${anyN(c.t1Floor)}${t1FloorEff()<(+c.t1Floor||0)?' ('+t1FloorEff()+' today)':''} · ball-handlers ${anyN(+c.bhFloor)}${+c.fwdFloor?' · forwards '+c.fwdFloor:''}`,`<div class="fields">
     <div class="field"><label>Core floor (T1+T2 on court)</label>${seg('strongFloor',[2,3,4],c.strongFloor)}<span class="muted small">At least this many T1/T2 players on court at all times. 3 suits a squad with 6 or fewer core players.</span>${coreWarn()?`<span class="small" style="color:var(--warn)">⚠ ${esc(coreWarn())}</span>`:''}</div>
     <div class="field"><label>T1s on court, at least</label>${seg('t1Floor',[0,1,2,3],c.t1Floor,o=>o?String(o):'Any')}<span class="muted small">Stops the plan putting out lineups with only one T1. With 4 T1s, 2 fits every block.${(()=>{const e=t1FloorEff(),n=availList().filter(p=>p.tier===1).length;return e<(+c.t1Floor||0)?` <b style="color:var(--warn)">With ${n} T1${n===1?'':'s'} here, the plan keeps ${e||'no'} T1${e===1?'':'s'} on at all times: ${+c.t1Floor} would play ${n===1?'them':'them all'} well past their minutes.</b>`:''})()}</span></div>
     <div class="field"><label>Ball-handlers on court, at least</label>${seg('bhFloor',[0,1,2],+c.bhFloor||0,o=>o?String(o):'Any')}<span class="muted small">Tag with <b>BH</b> in the squad list. Now: ${S.roster.filter(p=>p.bh&&p.active).map(p=>'#'+(p.num??'?')).join(', ')||'nobody tagged'}.</span></div>
+    <div class="field"><label>Forwards on court, at least</label>${seg('fwdFloor',[0,1,2,3],+c.fwdFloor||0,o=>o?String(o):'Any')}<span class="muted small">Set each player's position in the squad list (<b>Pos</b>: G, F or G/F). G/F counts as a forward. The plan keeps this many on unless too few are here. Not in a scrimmage. Forwards: ${S.roster.filter(p=>isFwd(p)&&p.active).map(p=>'#'+(p.num??'?')).join(', ')||'nobody set'}.${(()=>{const f=+c.fwdFloor||0,n=fwdPool().length;if(f&&n<f)return ` <b style="color:var(--warn)">Only ${n} here: the plan keeps ${n||'no'} on.</b>`;const need=f*sum(S.periods)/60,have=sum(fwdPool().map(p=>T[p.id]||0));return f&&have<need-2?` <b style="color:var(--warn)">${f} on all game is ${Math.round(need)} forward minutes, but the forwards' targets add up to ${Math.round(have)}: they'll play over their targets, or tag more players G/F.</b>`:''})()}</span></div>
     <div class="field"><label>Lowest tier one at a time</label>${seg('spreadLow',[true,false],c.spreadLow,o=>o?'On':'Off')}<span class="muted small">Spreads the T4s out so two are rarely on court together.</span></div>
     <div class="field"><label>Rest guard</label>${seg('restMaxMins',[0,6,8,10],c.restMaxMins,o=>o?o+' min':'Off')}<span class="muted small">Plans around long stints and flags anyone on this long.</span></div>
     <div class="field"><label>Foul-aware plan</label>${seg('foulAware',['gentle','strict','off'],c.foulAware,o=>({gentle:'Gentle',strict:'Strict',off:'Off'})[o])}<span class="muted small">2 fouls in the 1st half, 3 before Q4, or 4. Gentle moves their minutes later; Strict sits them at the next change.</span></div>
@@ -2519,7 +2534,7 @@ function chgMoveHtml(){
     <div class="grid2" style="margin-top:8px"><input id="chgv" type="text" inputmode="numeric" placeholder="went on at mm:ss" style="min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px"><button class="btn" data-act="chgset">Move</button></div>
     <p class="note">Between ${mmss(L.hi)}${(()=>{const C=chgList(),p=C.length>1?C[C.length-2].c:len();return L.hi>=p-0.5?' ('+(C.length>1?'the change before':'start of '+qLabel(S.period))+')':''})()} and ${mmss(L.lo)}${L.lo<=S.clockSeconds+0.5?' (now)':''}.</p>`}
 /* ---------- debug trace: every engine action + what the app believed afterwards ---------- */
-const APP_VERSION='2.30.0 · 2026-11-28';
+const APP_VERSION='2.31.0 · 2026-11-28';
 let dbgDepth=0;
 function dbgInit(){S.debug={app:APP_VERSION,created:new Date().toISOString(),start:{config:JSON.parse(JSON.stringify(S.config)),roster:JSON.parse(JSON.stringify(S.roster)),closersIds:S.closersIds.slice(),periods:S.periods.slice(),focus:S.match.focus||null,scrim:S.match.scrim||0,owed:JSON.parse(JSON.stringify(seasonOwed()))},ev:[]}}
 const ids2n=a=>(a||[]).map(id=>{const p=P(id);return p?p.num:id});
@@ -2668,6 +2683,7 @@ function act(a,e){
     case 'printclose':closePrint();break;
     case 'printgo':try{window.print()}catch(e){toast('Printing is blocked here — use the installed app, or take a screenshot')}break;
     case 'bh':{const p=P(id);if(p){p.bh=!p.bh;dbg('setup:bh',[id,p.bh]);replan();save();render()}break}
+      case 'pos':{const p=P(id);if(p){const v=POS[(POS.indexOf(p.pos||'')+1)%POS.length];if(v)p.pos=v;else delete p.pos;dbg('setup:pos',[id,v]);replan();save();render()}break}
     case 'delp':dbg('setup:del',[id]);removePlayer(id);ui.sheet=null;renderSheet();break;
     case 'mins':adjMins(id,+v);renderSheet();break;
     case 'tft':addTeamFoulThem(+id);renderSheet();break;
