@@ -345,7 +345,7 @@ const SEED_STARTERS=[4,5,6,7,8],SEED_CLOSERS=[4,5,6,7,8],SEED_BH=[4,5,8,13],SEED
 const TEAM_DEFAULT={teamName:"Us",teamFull:"My Team"};
 const APP_NAME="Rotation Station",ABOUT={tip:"https://ko-fi.com/rotationstation",tipLabel:"Buy me a coffee",contact:"",site:"https://kramkroc.github.io/rotation-station/"};
 /*SEED-END*/
-const DEF_CFG={tierMins:{1:20,2:15,3:10,4:6},quarterMins:8,shiftLength:4,panelMax:12,strongFloor:3,closerLockSeconds:240,otLengthMins:4,lockOT:true,hotBonusMode:false,hotBonusMins:3,devFloorMins:4,coldTrimMins:2,miniSubs:1,readySecs:60,onTimeSecs:45,restMaxMins:8,foulAware:'gentle',spreadLow:true,t1Floor:2,catchUp:2,haptics:'strong',flash:true,tableWait:true,maxSubs:3,maxSubsBreaks:true,bhFloor:1,sound:'auto',passerelle:false,...TEAM_DEFAULT};
+const DEF_CFG={tierMins:{1:20,2:15,3:10,4:6},quarterMins:8,shiftLength:4,panelMax:12,strongFloor:3,closerLockSeconds:240,otLengthMins:4,lockOT:true,hotBonusMode:false,hotBonusMins:3,devFloorMins:4,coldTrimMins:2,miniSubs:1,readySecs:60,onTimeSecs:45,restMaxMins:8,foulAware:'gentle',spreadLow:true,t1Floor:2,catchUp:2,haptics:'strong',flash:true,tableWait:true,maxSubs:3,maxSubsBreaks:true,minStint:0,bhFloor:1,sound:'auto',passerelle:false,...TEAM_DEFAULT};
 const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
 const blankStat=()=>({playedSeconds:0,periodSplit:[],fouls:0,consecutiveSeconds:0,fouledOut:false});
 
@@ -744,15 +744,34 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
   const restLim=(+S.config.restMaxMins||0)*60,consec={};
   av.forEach(p=>consec[p.id]=S.onCourtIds.includes(p.id)?st(p.id).consecutiveSeconds+(cur?cur.abs1-now:0):0);
   let lastP=cur?cur.p:S.period;
+  // shortest stint: a player who comes on at a mid-quarter sub stays on for at least the set minutes (Setup, default 4), or to the quarter's
+  // end if that comes first (taken off sooner looks like being pulled for a mistake). A super strong preference: only the floors and the lowest
+  // tier's minutes outrank it. A quarter's starter may still rest mid-quarter and come back on. Not in a scrimmage.
+  const qIn=S.started&&S.period<=S.periods.length?S.periods[S.period-1]-S.clockSeconds:0,SO=(+S.config.minStint||0)>0&&!scrim(),IOPEN=5000;   // not in a scrimmage: a streamlined in-house game
+  const half=q=>(+S.config.minStint||0)*60-1;   // the least a mid-quarter stint should last (a second's grace); the quarter's end is always fine
+  const midIn0=id=>qIn>1&&S.onCourtIds.includes(id)&&st(id).consecutiveSeconds<qIn-1?qIn-st(id).consecutiveSeconds:null;   // when in this quarter they came on, if mid-quarter
+  const midIn={};av.forEach(p=>midIn[p.id]=midIn0(p.id));
+  const ioCount=(q,ov)=>{   // mid-quarter stints planned in quarter q that end before half a quarter (ov: {blockKey: lineup} to try)
+    let n=0;const on={},s0={},now0=q===S.period&&qIn>0;
+    av.forEach(p=>{on[p.id]=now0&&S.onCourtIds.includes(p.id);s0[p.id]=now0?midIn0(p.id):null});
+    fut.forEach(b=>{if(b.p!==q)return;const L=(ov&&ov[b.key])||plan[b.key]||[];
+      av.forEach(p=>{const id=p.id,o=L.includes(id);if(o&&!on[id]){on[id]=true;s0[id]=b.s>0?b.s:null}else if(!o&&on[id]){if(s0[id]!=null&&b.s-s0[id]<half(q))n++;on[id]=false;s0[id]=null}})});
+    return n};
   const fa=S.config.foulAware;
   const foulPen=(p,b)=>{if(!fa||fa==='off'||isLock(b))return 0;
     if(fa!=='strict'&&b.key===firstKey)return 0;            // gentle: never change the very next sub because of fouls
     const f=st(p.id).fouls;
     return f>=4?420:scrim()?(f>=3&&b.p===1?300:0):f>=3&&b.p<=3?300:f>=2&&b.p<=2?300:0};   // push foul trouble later, keep them for Q4 (a scrimmage's 2nd half)
+  const lowOwed=()=>sum(av.filter(p=>p.tier===pt0).map(p=>Math.max(0,R[p.id])));
+  const remAfter=bi=>{let t=0;for(let x=bi+1;x<fut.length;x++)if(!isLock(fut[x]))t+=fut[x].dur;return t};
+  const midSet=(b,L)=>av.forEach(p=>{const id=p.id;if(!L.includes(id))midIn[id]=null;else if(!prev.includes(id))midIn[id]=b.s>0?b.s:null});
   fut.forEach((b,bi)=>{
-    if(b.p!==lastP){av.forEach(p=>consec[p.id]=0);lastP=b.p}   // the quarter break is a rest
+    if(b.p!==lastP){av.forEach(p=>{consec[p.id]=0;midIn[p.id]=null});lastP=b.p}   // the quarter break is a rest
     const nb=fut[bi+1],lockNext=nb&&isLock(nb)&&nb.p===b.p?nb:null;  // a closer who comes on now stays on through the lock
     if(!isLock(b))av.forEach(p=>cumU[p.id]+=b.dur*fw(p.id,b));
+    const lowPick=(()=>{   // the one lowest-tier player (most owed) who outranks the rule now, if any; one at a time while they're kept apart
+      if(!SO||pt0<3||remAfter(bi)>1.5*lowOwed())return null;if(lowAt(b)&&prev.some(id=>tierOf(id)===pt0))return null;
+      const c=av.filter(p=>p.tier===pt0&&R[p.id]>15&&cp(p.id,b.p)).sort((x,y)=>R[y.id]-R[x.id])[0];return c?c.id:null})();
     const scoreOf=p=>{
       const frac=fracOf(p.id);
       let sc=R[p.id]-Tn(p.id)*(1-frac);       // how far behind their fair share they'd be after this block
@@ -764,6 +783,9 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
       if(restLim&&(consec[p.id]>0||ahead)&&consec[p.id]+b.dur+ahead>restLim&&!p.hot)sc-=120;   // rest guard (soft: targets still win when they must)
       sc-=foulPen(p,b);
       if(p.tier===pt0&&pt0>=3&&R[p.id]>0)sc+=2*R[p.id]*frac;   // the lowest tier gets its minutes first as the game runs out
+      if(SO&&b.s>0&&midIn[p.id]!=null&&prev.includes(p.id)&&b.s-midIn[p.id]<half(b.p))sc+=IOPEN;   // came on mid-quarter: on for half a quarter
+      if(p.id===lowPick)sc+=2*IOPEN;   // ...but the lowest tier comes first once the time left is barely enough for what they're all still owed
+      if(SO&&b.s>0&&!prev.includes(p.id)&&!isLock(b)&&fut.some(x=>x.p===b.p&&x.s>b.s&&x.s-b.s<half(b.p)&&isLock(x)&&!(forced[x.key]||[]).includes(p.id)))sc-=IOPEN;   // the closers lock would take them off again too soon
       return sc;
     };
     // second half of a split block: same five, at most one change
@@ -783,7 +805,7 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
             const lb=lowAt(b),pen=lb&&p.tier===lb?LOWPEN*base.filter(x=>x!==o&&tierOf(x)===lb).length:0;
             if(sc[p.id]-sc[o]-pen>gain){gain=sc[p.id]-sc[o]-pen;best=[o,p.id]}})});
         const chosen=best?base.map(x=>x===best[0]?best[1]:x):base.slice();
-        chosen.forEach(id=>R[id]-=b.dur);plan[b.key]=chosen;prev=chosen;av.forEach(p=>consec[p.id]=chosen.includes(p.id)?consec[p.id]+b.dur:0);return;
+        chosen.forEach(id=>R[id]-=b.dur);plan[b.key]=chosen;midSet(b,chosen);prev=chosen;av.forEach(p=>consec[p.id]=chosen.includes(p.id)?consec[p.id]+b.dur:0);return;
       }
     }
     const chosen=(forced[b.key]||[]).slice();
@@ -827,14 +849,14 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
       }
       chosen.length=0;lu.forEach(id=>{chosen.push(id);R[id]-=b.dur});
     }
-    plan[b.key]=chosen;prev=chosen;av.forEach(p=>consec[p.id]=chosen.includes(p.id)?consec[p.id]+b.dur:0);
+    plan[b.key]=chosen;midSet(b,chosen);prev=chosen;av.forEach(p=>consec[p.id]=chosen.includes(p.id)?consec[p.id]+b.dur:0);
   });
   // lowest-tier guarantee: if the constraints (ball-handler, T1 floor, change limit) left a lowest-tier player short, swap them into a
   // future block for the most-over player there, as long as every floor and the change limit still hold
   const K=+S.config.maxSubs||0,brk=S.config.maxSubsBreaks!==false,ch=(x,y)=>y.filter(id=>!x.includes(id)).length;
   let fb=null;   // the plan whose floors a swap may not go below (normally the plan being changed)
   const partQ=(id,q)=>pIn(id,q)||!!cur&&cur.p===q&&S.onCourtIds.includes(id)||fut.some(b=>b.p===q&&(plan[b.key]||[]).includes(id));   // Passerelle: they play some of quarter q
-  const ok=(b,lu,i,soft)=>{   // soft: the lowest-tier guarantee may let the T1 floor dip to one T1 (their minutes come first)
+  const ok=(b,lu,i,soft,ioFree)=>{   // soft: the lowest-tier guarantee may let the T1 floor dip to one T1 (their minutes come first)
       const was=(fb||plan)[b.key]||[];
       if(lu.filter(id=>tierOf(id)<=2).length<Math.min(floor,was.filter(id=>tierOf(id)<=2).length))return false;
       if(lu.filter(id=>tierOf(id)===1).length<Math.min(soft?Math.min(1,t1At(b)):t1At(b),was.filter(id=>tierOf(id)===1).length))return false;
@@ -845,6 +867,7 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
         if(lu.some(id=>!cp(id,b.p))&&nElig(b.p)>=5)return false;
         if(b.p<=2){const keep=plan[b.key];plan[b.key]=lu;const lost=was.some(id=>!lu.includes(id)&&G.g[id]===b.p&&!partQ(id,b.p));plan[b.key]=keep;if(lost)return false}   // nobody loses their only time in their quarter
       }
+      if(SO&&!ioFree&&b.p<=4){const keep=plan;plan=fb||plan;const n0=ioCount(b.p);plan=keep;if(ioCount(b.p,{[b.key]:lu})>n0)return false}   // no new short mid-quarter stint in the quarter
       const pv=i>0?plan[fut[i-1].key]:(S.started?S.onCourtIds:null),nx=fut[i+1]?plan[fut[i+1].key]:null;
       const lim=(bb,x,y)=>{if(!x||!y||x.length<5||G&&x.some(id=>!cp(id,bb.p)))return true;if(bb.half===2)return ch(x,y)<=1;if(!K||(bb.s===0&&!brk)||lockKeys.has(bb.key)||forced[bb.key])return true;return ch(x,y)<=K};
       return lim(b,pv,lu)&&(!nx||lim(fut[i+1],lu,nx));
@@ -860,14 +883,14 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
     if(best){plan[best.b.key]=best.nl;R[best.o]+=best.b.dur;R[p.id]-=best.b.dur}
   }));
   if(pt0>=3){
-    for(const pass of [0,1])for(let g=0;g<12;g++){   // strict first; only if that fails, allow one T1 instead of two
+    for(const pass of SO?[0,1,2]:[0,1])for(let g=0;g<12;g++){   // strict first; only if that fails, allow one T1 instead of two; last, an on-then-off in a quarter
       const owed=av.filter(p=>p.tier===pt0&&R[p.id]>15).sort((x,y)=>R[y.id]-R[x.id])[0];if(!owed)break;
       let best=null;
       fut.forEach((b,i)=>{
         if(frozen(b))return;
         const lu=plan[b.key]||[];if(lu.includes(owed.id))return;const overshoot=Math.max(0,b.dur-R[owed.id]);   // a little extra for the lowest tier beats leaving them short
         lu.forEach(o=>{const po=P(o);if(!po||po.tier===pt0||po.hot&&b.abs0<(po.hotUntil||0))return;
-          const nl=lu.map(x=>x===o?owed.id:x);if(!ok(b,nl,i,pass>0))return;
+          const nl=lu.map(x=>x===o?owed.id:x);if(!ok(b,nl,i,pass>0,pass>1))return;
           const v=-R[o]-overshoot;if(!best||v>best.v)best={b,o,nl,v,give:-R[o]}})});
       if(!best||best.give<=-best.b.dur/2)break;   // only take from someone who'd otherwise be at or over their target
       plan[best.b.key]=best.nl;R[best.o]+=best.b.dur;R[owed.id]-=best.b.dur;
@@ -922,7 +945,7 @@ function solvePlan(halves,T,fine){   // fine: the final plan, polished (choosing
     const A=plan,RA=R;
     plan=JSON.parse(JSON.stringify(A));fut.forEach(b=>plan[b.key]=oldPlan[b.key].slice());
     R={...R0};fut.forEach(b=>{if(!lockKeys.has(b.key))plan[b.key].forEach(id=>R[id]-=b.dur)});
-    fb=A;const legal=fut.every((b,i)=>ok(b,plan[b.key],i,true))&&(!G||[1,2].every(q=>av.every(p=>G.g[p.id]!==q||partQ(p.id,q))));   // soft: it may keep a block where one T1 made room for the lowest tier
+    fb=A;const legal=fut.every((b,i)=>ok(b,plan[b.key],i,true,true))&&(!G||[1,2].every(q=>av.every(p=>G.g[p.id]!==q||partQ(p.id,q))));   // soft: it may keep a block where one T1 made room for the lowest tier
     if(legal)polish();
     fb=null;const lc=lowShort(R),la=lowShort(RA);   // the lowest tier first, then the total
     if(!legal||lc>la||lc===la&&cost(R)>cost(RA)+120){plan=A;R=RA}   // a fresh plan has to be clearly better (2 min overall) to replace the one the bench is following
@@ -975,11 +998,18 @@ function replan(){
   S.onCourtIds=S.onCourtIds.filter(id=>ids.has(id));
   // hot lasts through the next block, then clears itself (their bonus minutes stay)
   if(!S.finished)av.forEach(p=>{if(p.hot&&p.hotUntil!=null&&now>=p.hotUntil){p.hot=false;p.hotUntil=null;log(clockLabel()+' — '+tag(p.id)+' hot stint done, back on normal rotation'+(S.adj['hot:'+p.id]?' (keeps their bonus minutes)':''),'rp')}});
-  const T=targets(),oldH=S.halves||{},same=S.planSig===planSig(),hk=h=>Object.keys(h).sort().join();
-  S.halves=chooseHalves(T);
-  let r=solvePlan(S.halves,T,true);
-  if(same&&hk(oldH)!==hk(S.halves)){const r2=solvePlan(oldH,T,true);if(r2.low<r.low||r2.low===r.low&&r2.err<=r.err){r=r2;S.halves={...oldH}}}   // keep the mini subs already planned unless changing them does better
-  S.plan=r.plan;S.planSig=planSig();S.focusDropped=!!r.dropped;if(focusLean())S.match.focusLvl=r.lvl||0;   // the quarter focus would have cost minutes: planned without it
+  const T=targets(),hk=h=>Object.keys(h).sort().join();
+  // with a shortest stint set, where the mini subs go depends on the plan before, so one pass may not settle: repeat until they stay put
+  // (at most 3), so a second re-plan with nothing changed gives the same plan
+  const passes=(+S.config.minStint||0)>0&&!scrim()?3:1;
+  for(let it=0;it<passes;it++){
+    const oldH=S.halves||{},same=S.planSig===planSig();
+    S.halves=chooseHalves(T);
+    let r=solvePlan(S.halves,T,true);
+    if(same&&hk(oldH)!==hk(S.halves)){const r2=solvePlan(oldH,T,true);if(r2.low<r.low||r2.low===r.low&&r2.err<=r.err){r=r2;S.halves={...oldH}}}   // keep the mini subs already planned unless changing them does better
+    S.plan=r.plan;S.planSig=planSig();S.focusDropped=!!r.dropped;if(focusLean())S.match.focusLvl=r.lvl||0;   // the quarter focus would have cost minutes: planned without it
+    if(hk(S.halves)===hk(oldH))break;
+  }
   const fut=blocksAll().filter(b=>b.abs0>=now);
   if(!S.started&&fut[0])S.onCourtIds=(S.plan[fut[0].key]||[]).slice();
 }
@@ -2141,6 +2171,7 @@ function viewSetup(){
     <div class="field"><label>Most players changed at once</label>${seg('maxSubs',[2,3,4,0],+c.maxSubs||0,o=>o?String(o):'Any')}<span class="muted small">Keeps the rest of the five together. 3 is as fair as no limit. 2 adds an extra one-player change when needed.</span></div>
     <div class="field"><label>…at quarter breaks</label>${seg('maxSubsBreaks',[true,false],c.maxSubsBreaks!==false,o=>o?'Same limit':'No limit')}<span class="muted small">Quarter breaks are a natural moment for a bigger change, if you'd rather allow it.</span></div>
     <div class="field"><label>Mini subs (half-shifts) per quarter</label>${seg('miniSubs',[0,1,2],c.miniSubs,o=>o?String(o):'Off')}<span class="muted small">One mid-block change when it gets someone closer to their minutes.${gridNote()}${+c.maxSubs===2&&(c.miniSubs|0)<2?' <b>Using 2</b> while "most changed at once" is 2.':''}</span></div>
+    <div class="field"><label>Shortest stint after coming on mid-quarter</label>${seg('minStint',[0,3,4,5],+c.minStint||0,o=>o?o+' min':'Off')}<span class="muted small">Someone the plan brings on during a quarter plays at least this long (or to the end of the quarter), so nobody goes on and straight back off. A quarter’s starters can still rest and go back on. Minutes can land a little further from the targets. Not in a scrimmage.</span></div>
     <div class="field"><label>Closers lock</label>${seg('closerLockSeconds',[0,120,240],c.closerLockSeconds,o=>o?'Last '+o/60+':00':'Off')}<span class="muted small">Your five closers (C in the squad list) play the end of Q4. Changes stop then.${gridNote()}</span></div>
     <div class="field"><label>Closers in overtime</label>${seg('lockOT',[true,false],c.lockOT,o=>o?'Locked':'Free')}<span class="muted small">Locked: the closers play all of overtime (needs the closers lock on). Free: subs carry on as normal.</span></div>
   </div>`)}
@@ -2488,7 +2519,7 @@ function chgMoveHtml(){
     <div class="grid2" style="margin-top:8px"><input id="chgv" type="text" inputmode="numeric" placeholder="went on at mm:ss" style="min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px"><button class="btn" data-act="chgset">Move</button></div>
     <p class="note">Between ${mmss(L.hi)}${(()=>{const C=chgList(),p=C.length>1?C[C.length-2].c:len();return L.hi>=p-0.5?' ('+(C.length>1?'the change before':'start of '+qLabel(S.period))+')':''})()} and ${mmss(L.lo)}${L.lo<=S.clockSeconds+0.5?' (now)':''}.</p>`}
 /* ---------- debug trace: every engine action + what the app believed afterwards ---------- */
-const APP_VERSION='2.29.0 · 2026-11-28';
+const APP_VERSION='2.30.0 · 2026-11-28';
 let dbgDepth=0;
 function dbgInit(){S.debug={app:APP_VERSION,created:new Date().toISOString(),start:{config:JSON.parse(JSON.stringify(S.config)),roster:JSON.parse(JSON.stringify(S.roster)),closersIds:S.closersIds.slice(),periods:S.periods.slice(),focus:S.match.focus||null,scrim:S.match.scrim||0,owed:JSON.parse(JSON.stringify(seasonOwed()))},ev:[]}}
 const ids2n=a=>(a||[]).map(id=>{const p=P(id);return p?p.num:id});
