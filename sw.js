@@ -1,5 +1,5 @@
-// Rotation Station service worker — 2.33.0 · 2026-12-06
-const CACHE = 'rotation-2.33.0-2026-12-06';
+// Rotation Station service worker — 2.34.0 · 2026-12-06
+const CACHE = 'rotation-2.34.0-2026-12-06';
 const CORE = ["./","./index.html","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png","./guide.html","./shots/glance.png","./shots/live.png","./shots/logs.png","./shots/plan.png","./shots/setup.png","./shots/share.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

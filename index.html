@@ -35,17 +35,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 button,select,input{font:inherit;color:inherit}
 button{touch-action:manipulation;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(var(--tabh) + 130px)}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-left,0px))}
 .hrow{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
 .brand{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .brand span{color:var(--accent)}
-.tabs{display:flex;gap:4px;margin-left:auto}
-.tabs button{min-height:44px;min-width:52px;padding:0 10px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-family:var(--display);font-size:16px;letter-spacing:.05em;text-transform:uppercase}
-.hrow{min-width:0}.tabs{flex-shrink:0}
-@media (max-width:520px){.brand span{display:none}.brand{font-size:19px}.tabs{gap:3px}.tabs button{min-width:0;padding:0 9px;font-size:15px;letter-spacing:.03em}}
-@media (max-width:340px){.brand{display:none}.tabs{margin-left:0;flex:1}.tabs button{flex:1}}
-.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 h2{font-family:var(--display);font-size:22px;letter-spacing:.04em;text-transform:uppercase;margin:20px 0 8px;text-wrap:balance}
 h3{font-family:var(--display);font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
 .muted{color:var(--muted)}
@@ -99,6 +93,7 @@ th.halfcol{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
 .sb{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-family:var(--display);letter-spacing:.04em}
 .sb b{font-size:28px}.sb .tm{font-size:15px;text-transform:uppercase;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30%}.sb .dash{color:var(--muted)}
 .tobtn{display:flex;flex-direction:column;justify-content:center;line-height:1.1;padding:0 12px}
+@media (max-width:420px){.sb{flex-wrap:wrap;gap:0 8px;padding:4px 6px;min-width:104px;align-content:center}.sb .tm{order:-1;flex:0 0 calc(50% - 4px);max-width:none;font-size:11px;text-align:center}.sb b{font-size:24px;line-height:1.1}.tobtn{padding:0 8px;min-width:0;flex:1 1 0}}   /* narrow: both names on a line above the score */
 .scgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sccol{display:grid;gap:8px}.sccol h3{margin:0}
 .btn.big{min-height:60px;font-family:var(--display);font-size:26px}
 .inp{min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px;width:100%;min-width:0}
@@ -234,8 +229,28 @@ table.pmu th,table.pmu td{padding:6px 5px;font-size:13px}
 .gundo{min-height:46px;font-size:15px}
 .barkey{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px}.barkey i{display:inline-block;width:10px;height:6px;border-radius:3px;margin-right:4px;vertical-align:middle}
 /* bottom bar */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dock{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px));z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
 .dock .in{max-width:720px;margin:0 auto;display:flex;gap:10px}
+:root{--tabh:58px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));gap:4px;justify-content:center}
+.tabbar button{flex:1;max-width:180px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;border-radius:10px;background:none;color:var(--muted);font-family:var(--display);font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+.tabbar .ti{font-size:18px;line-height:1;font-family:var(--body)}
+.tabbar button[aria-selected="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+@media (orientation:landscape) and (max-height:520px){   /* a phone on its side: tabs back up in the header row, everything else gets the height */
+  :root{--tabh:0px}
+  .tabbar{bottom:auto;top:env(safe-area-inset-top,0px);left:auto;right:max(12px,env(safe-area-inset-right,0px));border:0;background:none;padding:6px 0;gap:4px}
+  .tabbar button{flex:0 0 auto;min-height:40px;flex-direction:row;gap:6px;padding:0 12px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+  .tabbar button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .tabbar .ti{display:none}
+  header{min-height:53px}
+  .dock{padding-block:6px}
+  .lv{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 16px;align-items:start}
+  .lvl{display:flex;flex-direction:column}.lvl>.clock{order:-3;margin-top:8px}.lvl>.scorebar{order:-2}.lvl>.cloaux{order:-1;margin-bottom:4px}   /* the clock first, then the score */
+  .lv .plannext:first-child,.lvr>.banner:first-child{margin-top:12px}.cloaux .btn{min-height:40px;padding:4px 8px;font-size:13px}
+  .lvr .cols{display:block}.lvr .cols .col>h3:first-child{margin-top:10px}
+  .clock{padding:6px 10px 8px}.clock .digits{font-size:clamp(56px,13vh,84px)}
+  .wrap,.hrow,.dock .in{max-width:none}
+}
 .dock .btn{flex:1;min-width:0}
 .undob{display:flex;flex-direction:column;justify-content:center;line-height:1.1}
 .undob .ul{font-size:12px;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -316,7 +331,7 @@ th.curcol,td.curcol{background:color-mix(in srgb,var(--go) 12%,var(--panel))}
 .log .t{color:var(--muted);font-size:12px;margin-right:8px}
 .log .rp{color:var(--accent)}
 textarea{width:100%;min-height:200px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
-.toast{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));margin:0 auto;width:fit-content;max-width:688px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:12px;font-weight:600;display:flex;align-items:center;gap:10px;line-height:1.3;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.toast{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));margin:0 auto;width:fit-content;max-width:688px;bottom:calc(var(--tabh) + 86px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:12px;font-weight:600;display:flex;align-items:center;gap:10px;line-height:1.3;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 .toast .tbtn{flex-shrink:0;margin-left:0}
 .toast[hidden]{display:none}   /* display:flex above would otherwise beat the hidden attribute */
 .note{font-size:13px;color:var(--muted);margin-top:8px;max-width:65ch}
@@ -326,16 +341,16 @@ textarea{width:100%;min-height:200px;background:var(--bg);color:var(--fg);border
 <div class="wrap">
   <header><div class="hrow">
     <div class="brand" aria-label="Rotation Station"><svg width="30" height="30" aria-hidden="true" style="vertical-align:-7px;margin-right:6px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><path d="M224 49.1 A128 128 0 0 1 160 288M96 270.9 A128 128 0 0 1 160 32" fill="none" stroke="#e6ebf5" stroke-width="16" stroke-linecap="round"/><polygon points="134,288 166,265 166,311" fill="#e6ebf5"/><polygon points="186,32 154,9 154,55" fill="#e6ebf5"/><circle cx="160" cy="160" r="86" fill="#f97316"/><path d="M160 74V246M74 160H246M99 99Q133 160 99 221M221 99Q187 160 221 221" fill="none" stroke="#0b1328" stroke-width="7" stroke-linecap="round"/></svg> <span>Rotation Station</span></div>
-    <nav class="tabs" role="tablist">
-      <button data-act="tab:setup" role="tab">Setup</button>
-      <button data-act="tab:plan" role="tab">Plan</button>
-      <button data-act="tab:live" role="tab">Live</button>
-      <button data-act="tab:logs" role="tab">Stats</button>
-    </nav>
   </div></header>
   <main id="main"></main>
 </div>
 <div id="dock"></div>
+<nav class="tabs tabbar" role="tablist" aria-label="Screens">
+  <button data-act="tab:setup" role="tab"><span class="ti" aria-hidden="true">⚙</span>Setup</button>
+  <button data-act="tab:plan" role="tab"><span class="ti" aria-hidden="true">▦</span>Plan</button>
+  <button data-act="tab:live" role="tab"><span class="ti" aria-hidden="true">⏱</span>Live</button>
+  <button data-act="tab:logs" role="tab"><span class="ti" aria-hidden="true">≡</span>Stats</button>
+</nav>
 <div id="sheet"></div>
 <div id="toast" class="toast" hidden></div>
 <div id="flash" class="flash" aria-hidden="true"></div>
@@ -2045,12 +2060,12 @@ function viewLive(){
     <button class="sb" data-act="sheet:score" aria-label="Score"><span class="tm">${esc(tn())}</span><b>${S.score.us}</b><span class="dash">–</span><b>${S.score.them}</b><span class="tm">${esc(oppName())}</span></button>
     ${S.started?`<button class="btn tobtn" data-act="tft:1" data-lp="tfm:1" ${S.started&&!S.finished?'':'disabled'} aria-label="${esc(oppName())} foul, hold to take one off">Their foul <span class="muted small">TF ${tfThem()} · hold −1</span></button>
     <button class="btn tobtn" data-act="sheet:to" ${S.started&&!S.finished?'':'disabled'}>⏱ Timeout <span class="muted small">${scrim()?'no limit':tl+' left'}${l2!=null?' · '+Math.min(tl,l2)+' in last 2:00':''}</span></button>`:''}</div>`;
-  return hdr+scoreBar+scorerStrip()+`
+  return '<div class="lv"><div class="lvl">'+hdr+scoreBar+scorerStrip()+`
   ${ui.nudge===S.period&&!S.clockRunning&&!S.finished&&S.clockSeconds>=len()-0.5?`<div class="banner pause">⏱ The clock hasn't started this ${S.started?perWord():'game'}, but you're logging scores or fouls. Start it now, then Resync to the table clock. <button class="btn sm" data-act="clock">▶ Start clock</button> <button class="btn sm ghost" data-act="resync">Resync</button></div>`:''}
   ${run?`<div class="banner bad">${esc(oppName())} on a ${run.pts}–0 run (${run.n} straight scores). Timeout at the next dead ball? <button class="btn sm" data-act="to:us" ${tl>0?'':'disabled'}>Call timeout</button></div>`:''}
   <button class="clock ${running?'run':'stop'}" data-act="clock" data-lp="resync" aria-label="Game clock">
     <div class="digits">${mmss(S.clockSeconds)}</div><div class="state">${stateTxt}</div></button>
-  <div class="cloaux">${S.started?'<button class="btn ghost" data-act="resync">⚙ Resync to table clock</button>':''}<button class="btn ghost" data-act="glance:1">👁 Glance mode</button></div>
+  <div class="cloaux">${S.started?'<button class="btn ghost" data-act="resync">⚙ Resync to table clock</button>':''}<button class="btn ghost" data-act="glance:1">👁 Glance mode</button></div></div><div class="lvr">
   ${S.finished?`<div class="banner lock ftp"><div><b>Full time.</b> Send the minutes to the parents, then start a new match when you’re ready.${S.match.practice?` <span class="muted">${scrim()?'Scrimmage':'Practice'}: not saved to the season.</span>`:''}</div>
     <div class="pbtns"><button class="btn pri" data-act="copy:wa">Copy WhatsApp summary</button>${overNow()&&S.score.ev.length?`<button class="btn" data-act="ftcheck">✓ Full-time check${ftBaskets().length?' · '+ftBaskets().length+' with no scorer':''}</button>`:''}<button class="btn" data-act="tab:logs">Stats &amp; season</button><button class="btn" data-act="askreset">New match</button></div>
     <textarea id="wa" readonly hidden>${esc(waText(false))}</textarea></div>`:''}
@@ -2066,7 +2081,7 @@ function viewLive(){
   <div class="cols"><div class="col"><h3>On court (${on.length}) <span class="hint">Tap F to add a foul · hold F to take one off</span></h3><div class="list">${dueRankOrder(on,[...ctx.due.map(P),...dueRank.filter(p=>!ctx.due.includes(p.id))]).map(p=>card(p,T,true,ctx)).join('')}</div></div>
   <div class="col"><h3>Bench — next on first</h3><div class="list">${[...ctx.next.map(P).filter(p=>bench.includes(p)),...nextRank.filter(p=>!ctx.next.includes(p.id))].map(p=>card(p,T,false,ctx)).join('')||'<div class="muted">Nobody available</div>'}</div></div></div>
   ${S.started?`<div class="barkey muted small"><span><i style="background:var(--go)"></i>on track</span><span><i style="background:var(--warn)"></i>1–2½ min short</span><span><i style="background:var(--bad)"></i>more than 2½ short</span><span><i style="background:var(--cold)"></i>over</span><span>· colour = where the plan finishes them vs target · white line = where they should be now</span></div>`:''}
-  ${out.length?`<h3>Unavailable</h3><div class="list">${out.map(p=>`<div class="card"><div class="r1"><span class="num">#${p.num??'?'}</span><span class="nm">${esc(p.name)}</span><span class="tier t${p.tier}">T${p.tier}</span>${st(p.id).fouledOut?'<span class="chip bad">OUT(5)</span>':'<span class="chip warn">Not active</span>'}<button class="more" data-act="menu:${p.id}" aria-label="More">⋯</button></div><div class="r2">${m1(played(p.id)/60)}m played · F:${st(p.id).fouls}</div></div>`).join('')}</div>`:''}`;
+  ${out.length?`<h3>Unavailable</h3><div class="list">${out.map(p=>`<div class="card"><div class="r1"><span class="num">#${p.num??'?'}</span><span class="nm">${esc(p.name)}</span><span class="tier t${p.tier}">T${p.tier}</span>${st(p.id).fouledOut?'<span class="chip bad">OUT(5)</span>':'<span class="chip warn">Not active</span>'}<button class="more" data-act="menu:${p.id}" aria-label="More">⋯</button></div><div class="r2">${m1(played(p.id)/60)}m played · F:${st(p.id).fouls}</div></div>`).join('')}</div>`:''}</div></div>`;
 }
 function liveCalls(){
   const lock=inLockLive(),n=nextPlanned();
@@ -2611,7 +2626,7 @@ function chgMoveHtml(){
     <div class="grid2" style="margin-top:8px"><input id="chgv" type="text" inputmode="numeric" placeholder="went on at mm:ss" style="min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px"><button class="btn" data-act="chgset">Move</button></div>
     <p class="note">Between ${mmss(L.hi)}${(()=>{const C=chgList(),p=C.length>1?C[C.length-2].c:len();return L.hi>=p-0.5?' ('+(C.length>1?'the change before':'start of '+qLabel(S.period))+')':''})()} and ${mmss(L.lo)}${L.lo<=S.clockSeconds+0.5?' (now)':''}.</p>`}
 /* ---------- debug trace: every engine action + what the app believed afterwards ---------- */
-const APP_VERSION='2.33.0 · 2026-12-06';
+const APP_VERSION='2.34.0 · 2026-12-06';
 let dbgDepth=0;
 function dbgInit(){S.debug={app:APP_VERSION,created:new Date().toISOString(),start:{config:JSON.parse(JSON.stringify(S.config)),roster:JSON.parse(JSON.stringify(S.roster)),closersIds:S.closersIds.slice(),periods:S.periods.slice(),focus:S.match.focus||null,scrim:S.match.scrim||0,owed:JSON.parse(JSON.stringify(seasonOwed()))},ev:[]}}
 const ids2n=a=>(a||[]).map(id=>{const p=P(id);return p?p.num:id});

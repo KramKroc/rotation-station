@@ -20,4 +20,4 @@ Free to use. If it helps your team, you can [Buy me a coffee](https://ko-fi.com/
 ## Licence
 MIT. See LICENSE.
 
-<sub>Version 2.33.0 · 2026-12-06. This repository holds the built app only.</sub>
+<sub>Version 2.34.0 · 2026-12-06. This repository holds the built app only.</sub>
