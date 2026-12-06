@@ -63,7 +63,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   <div class="top"><img src="icon-192.png" alt=""><h1>Rotation Station</h1></div>
   <p class="lede">A free phone app for youth basketball coaches. It plans who plays when, so every player gets fair minutes, tells you when to sub, and keeps the score and fouls during the game.</p>
   <div class="row"><a class="btn pri" href="./">Open the app</a></div>
-  <p class="muted">This guide is for version 2.31.0 · 2026-11-28.</p>
+  <p class="muted">This guide is for version 2.32.0 · 2026-12-06.</p>
   <ul class="toc" aria-label="Contents">
     <li><a href="#install">Install</a></li>
     <li><a href="#first">First time</a></li>
@@ -123,12 +123,13 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   <tr><td><span class="tag t4">T4</span></td><td>Emerging</td><td>6</td></tr>
 </table>
 <p>Change the minutes under <b>Game &amp; minutes</b>. If the tiers ask for more (or fewer) minutes than a game has, the app scales the targets a little so it adds up. The note under the tier minutes tells you when that’s happening.</p>
-<p>Four more buttons on each player:</p>
+<p>Tap a player’s tags (under their name, “more ›”) to open their card:</p>
 <ul>
-  <li><b>S</b>: starter. Pick five.</li>
-  <li><b>C</b>: closer. The five who finish the game (see <a href="#closers">closers</a>).</li>
-  <li><b>BH</b>: ball-handler. The plan keeps at least one on court.</li>
-  <li><b>Pos</b>: position. Tap to go through <b>G</b> (guard), <b>F</b> (forward), <b>G/F</b> (either) and back to unset. It does nothing until you choose <b>Who’s on court → Forwards on court, at least</b>. With that set to 2, the plan keeps at least two F or G/F players on court, unless fewer than that are here. A scrimmage ignores it. If your forwards’ minutes can’t cover it, the setting says so: they’ll play over their targets unless you tag more players G/F.</li>
+  <li><b>Here / Out</b>: out for one game; their minutes go to the others.</li>
+  <li><b>Starter</b>: pick five.</li>
+  <li><b>Closer</b>: The five who finish the game (see <a href="#closers">closers</a>).</li>
+  <li><b>Ball-handler (BH)</b>: The plan keeps at least one on court.</li>
+  <li><b>Position</b>: Guard, Forward, G/F (either) or not set. It does nothing until you choose <b>Who’s on court → Forwards on court, at least</b>. With that set to 2, the plan keeps at least two F or G/F players on court, unless fewer than that are here. A scrimmage ignores it. If your forwards’ minutes can’t cover it, the setting says so: they’ll play over their targets unless you tag more players G/F.</li>
 </ul>
 <h3>3. Game length</h3>
 <p>The defaults are 4 × 8-minute quarters with changes every 4 minutes, as in most FIBA youth leagues. Check your own league’s rules and change them under <b>Game &amp; minutes</b> if they differ.</p>
@@ -139,8 +140,8 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <ul>
   <li><b>Switch teams</b> from the same list. You can’t switch during a game: finish it (full time) or tap New match first.</li>
   <li><b>A player who plays up:</b> in Squad &amp; tiers, tap <b>+ From another team</b>. They’re copied across; their minutes for each team are counted separately.</li>
-  <li><b>Two games at the same time</b> need two phones. Afterwards, add the other game to the season with <b>Logs → + Past game</b>.</li>
-  <li><b>Backups are per team.</b> Copy a season backup from each team’s Logs tab. On a new phone, use <b>Restore as a new team</b> for the second and later teams.</li>
+  <li><b>Two games at the same time</b> need two phones. Afterwards, add the other game to the season with <b>Stats → + Past game</b>.</li>
+  <li><b>Backups are per team.</b> Copy a season backup from each team’s Stats tab. On a new phone, use <b>Restore as a new team</b> for the second and later teams.</li>
 </ul>
 
 <h2 id="passerelle">Passerelle rotation (U12/U14)</h2>
@@ -223,19 +224,19 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 
 <h2 id="after">After the game</h2>
 <div class="shot">
-  <figure><img src="shots/logs.png" width="390" height="760" loading="lazy" alt="The Season table on the Logs tab: minutes for each player, with a note on who is behind on minutes"><figcaption>Season on the Logs tab</figcaption></figure>
+  <figure><img src="shots/logs.png" width="390" height="760" loading="lazy" alt="The Season table on the Stats tab: minutes for each player, with a note on who is behind on minutes"><figcaption>Season on the Stats tab</figcaption></figure>
   <div>
-    <p>At full time, go to <b>Logs</b>:</p>
+    <p>At full time the Live tab shows a <b>Full time</b> panel: <b>Copy WhatsApp summary</b> (the parents’ version), the <b>Full-time check</b>, <b>Stats &amp; season</b> and <b>New match</b>. On the <b>Stats</b> tab:</p>
     <ul>
       <li><b>Copy for WhatsApp</b>: the score and everyone’s minutes, ready to paste to parents or the club. It opens on <b>For parents</b>: minutes played, quarters, fouls and scoring, in shirt-number order, with no tiers or target minutes, so nobody can read a ranking off it. <b>For coaches</b> adds tiers and targets; keep that one to the coaching staff. The rotation card doesn’t show tiers either.</li>
       <li><b>Points by quarter</b>: your score and theirs for each quarter, with the margin, so you can see where the game turned. It’s also on the half-time card (Q1, Q2 and the 1st half) and, as one line, on the glance screen.</li>
-      <li><b>Copy CSV</b>: the same for a spreadsheet, with the points by quarter at the bottom.</li>
+      <li><b>CSV for a spreadsheet</b> (folded at the bottom; tap to open): the same for a spreadsheet, with the points by quarter at the bottom.</li>
       <li><b>Season</b>: games are saved here at full time, so you can see minutes across the season. Players who are behind on minutes are listed at the top. <b>Season catch-up</b> (in Setup) can give them a little more next game.</li>
-      <li><b>Full-time check</b>: if you log scores, it opens after full time. Credit any basket with no scorer (or mark it <b>Not a basket</b>), compare the score with the scoresheet, and add or take off fouls. The game is already saved, and each change updates it. Open it again from Logs until you start a new match.</li>
+      <li><b>Full-time check</b>: if you log scores, it opens after full time. Credit any basket with no scorer (or mark it <b>Not a basket</b>), compare the score with the scoresheet, and add or take off fouls. The game is already saved, and each change updates it. Open it again from Stats until you start a new match.</li>
       <li><b>Correct a saved game</b>: Season → <b>Manage</b> → <b>Edit</b>. Change the score, or a player’s minutes, points or fouls, to match the official scoresheet. It warns you if the points or minutes don’t add up, keeps the original so you can put it back, and leaves +/− out when the score or minutes change. Not during a game.</li>
     </ul>
     <div class="tip warn"><b>Back up after every game.</b> Tap <b>💾 Copy season backup</b> and paste it into WhatsApp (to yourself is fine). Your season lives only on your phone, so a lost phone or cleared browser would lose it. <b>Restore</b> on the same tab brings it back.</div>
-    <p>Then tap <b>New match</b>. It clears the clock, minutes and fouls but keeps your squad and settings.</p>
+    <p>Then tap <b>New match</b> on the Live tab (or Setup → Name, sharing &amp; reset). It clears the clock, minutes and fouls but keeps your squad and settings.</p>
   </div>
 </div>
 
@@ -248,7 +249,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
       <li>Send the text by WhatsApp or email.</li>
       <li>On the other device: install the app, then <b>📥 Paste a setup</b> in the same place.</li>
     </ol>
-    <p>This copies one team’s squad, name and settings. On the other device, choose <b>Add as a new team</b>, or <b>Replace</b> to overwrite the team that’s open there (not during a game). Season games aren’t included. To move those, use <b>Copy season backup</b> and <b>Restore</b> on the Logs tab.</p>
+    <p>This copies one team’s squad, name and settings. On the other device, choose <b>Add as a new team</b>, or <b>Replace</b> to overwrite the team that’s open there (not during a game). Season games aren’t included. To move those, use <b>Copy season backup</b> and <b>Restore</b> on the Stats tab.</p>
   </div>
 </div>
 
@@ -277,7 +278,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 </details>
 <details>
   <summary>I got a new phone</summary>
-  <p>On the old phone, copy each team’s season backup (<b>Logs</b>; it includes the squad and settings). Install the app on the new phone, then restore them: the first with <b>Add the games + restore squad &amp; settings</b>, the rest with <b>Restore as a new team</b>.</p>
+  <p>On the old phone, copy each team’s season backup (<b>Stats</b>; it includes the squad and settings). Install the app on the new phone, then restore them: the first with <b>Add the games + restore squad &amp; settings</b>, the rest with <b>Restore as a new team</b>.</p>
 </details>
 <details>
   <summary>I have more players than can play</summary>
@@ -306,7 +307,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 
 <footer>
   <p>Free to use. If it helps your team, you can <a href="https://ko-fi.com/rotationstation" target="_blank" rel="noopener">Buy me a coffee</a>.</p>
-  <p>Rotation Station 2.31.0 · 2026-11-28 · free software under the MIT licence · <a href="./">Open the app</a></p>
+  <p>Rotation Station 2.32.0 · 2026-12-06 · free software under the MIT licence · <a href="./">Open the app</a></p>
 </footer>
 
 </div>
