@@ -275,6 +275,7 @@ td select,.field select,.field input{background:var(--bg);border:1px solid var(-
 .tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .tog.c[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 td.pn{width:100%;min-width:0}
+.picimg{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin:6px 0;background:#fff}
 .welcome{background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;margin:6px 0}.welcome .pbtns{margin-top:8px}
 .advbtn{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;grid-template-areas:"t c" "s c";gap:2px 10px;width:100%;padding:12px 14px;cursor:pointer;min-height:56px;background:var(--panel);border:1px dashed var(--line);border-radius:14px;margin:10px 0}.advbtn .st{grid-area:t;font-family:var(--display);font-size:18px;letter-spacing:.04em;text-transform:uppercase}.advbtn .small{grid-area:s}.advbtn .chev{grid-area:c;align-self:center}
 .advtog{margin:4px 0 6px}
@@ -1896,6 +1897,58 @@ function waText(full){
   const tfq=S.periods.slice(0,NREG()).map((_,i)=>S.tf[i+1]||0);if(tfq.some(x=>x))t+='🟨 Team fouls by '+perWord()+': '+tfq.join('/')+(S.periods.length>NREG()?' (OT counts with Q4)':'')+'\n';
   return t+'------------------------------------\nLogged via '+APP_NAME;
 }
+// the full-time picture for WhatsApp: the parents' version of the summary (minutes, quarters, points, fouls; no tiers or targets)
+function picData(){
+  const PB=pointsBy(),nq=NREG(),rows=exportRows().sort((x,y)=>(x.p.num??999)-(y.p.num??999)).map(r=>({num:r.p.num,name:r.p.name+captTag(r.p),min:r.a,q:S.periods.slice(0,nq).map((_,i)=>(r.s.periodSplit[i]||0)/60),ot:S.periods.slice(nq).reduce((t,_,i)=>t+(r.s.periodSplit[nq+i]||0)/60,0),pts:PB[r.p.id]||0,f:r.s.fouls,out:!!r.s.fouledOut}));
+  return {team:tfull(),opp:S.match.opp||'',date:S.match.date,label:S.match.practice?(scrim()?'Scrimmage':'Practice'):'',scored:S.score.ev.length>0||S.score.us>0||S.score.them>0,us:S.score.us,them:S.score.them,
+    byQ:S.score.ev.length?scoreByQ().map((q,i)=>({l:qLabel(i+1),us:q.us,them:q.them})):[],qh:S.periods.slice(0,nq).map((_,i)=>qLabel(i+1)),hasOT:S.periods.length>nq,showPts:Object.keys(PB).length>0,rows,
+    np:S.roster.filter(p=>p.np&&!p.active&&played(p.id)===0).map(p=>'#'+(p.num??'?')+' '+p.name),app:APP_NAME};
+}
+function drawPic(d){
+  let c;try{c=document.createElement('canvas')}catch(e){return null}if(!c||!c.getContext)return null;
+  const W=1080,P=48,RH=58,F='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  const cols=[{k:'num',w:80,l:'#',a:'left'},{k:'name',w:0,l:'Player',a:'left'},...d.qh.map((l,i)=>({k:'q'+i,w:72,l,a:'center'})),...(d.hasOT?[{k:'ot',w:72,l:'OT',a:'center'}]:[]),{k:'min',w:100,l:'Min',a:'center'},...(d.showPts?[{k:'pts',w:80,l:'Pts',a:'center'}]:[]),{k:'f',w:64,l:'F',a:'center'}];
+  cols[1].w=W-2*P-cols.reduce((t,x)=>t+x.w,0);
+  const head=(d.byQ.length?250:200)+(d.opp?40:0),H=head+RH+d.rows.length*RH+(d.np.length?54:0)+90;
+  c.width=W;c.height=H;const g=c.getContext('2d');if(!g)return null;
+  const txt=(t,x,y,font,col,al)=>{g.font=font;g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y)};
+  const fit=(t,w,font)=>{g.font=font;if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
+  g.fillStyle='#ffffff';g.fillRect(0,0,W,H);
+  g.fillStyle='#0f172a';g.fillRect(0,0,W,head-30);g.fillStyle='#f97316';g.fillRect(0,head-36,W,6);
+  const right=d.scored?300:0;
+  txt(fit(d.team,W-2*P-right,'700 46px '+F),P,78,'700 46px '+F,'#ffffff');
+  const o=d.opp?40:0;if(o)txt(fit('v '+d.opp,W-2*P-right,'600 32px '+F),P,122,'600 32px '+F,'#e2e8f0');
+  txt([d.date,d.label,'Minutes from the game clock'].filter(Boolean).join(' · '),P,124+o,'500 26px '+F,'#cbd5e1');
+  if(d.scored){txt(d.us+' – '+d.them,W-P,104,'800 72px '+F,'#ffffff','right');txt(d.us>d.them?'WIN':d.us<d.them?'LOSS':'DRAW',W-P,140,'700 22px '+F,'#f97316','right')}
+  if(d.byQ.length)txt(d.byQ.map(q=>q.l+' '+q.us+'–'+q.them).join('   '),P,170+o,'600 26px '+F,'#e2e8f0');
+  let y=head;
+  g.fillStyle='#e2e8f0';g.fillRect(P-12,y,W-2*P+24,RH);
+  let x=P;cols.forEach(cl=>{txt(cl.l,cl.a==='center'?x+cl.w/2:x,y+38,'700 24px '+F,'#334155',cl.a);x+=cl.w});
+  y+=RH;
+  d.rows.forEach((r,i)=>{if(i%2){g.fillStyle='#f8fafc';g.fillRect(P-12,y,W-2*P+24,RH)}
+    let x=P;cols.forEach(cl=>{let v,font='500 28px '+F,col='#0f172a';
+      if(cl.k==='num'){v=r.num==null?'?':'#'+r.num;font='700 28px '+F}
+      else if(cl.k==='name'){v=fit(r.name+(r.out?' (fouled out)':''),cl.w-12,font)}
+      else if(cl.k==='min'){v=r.min?m1(r.min):'—';font='800 30px '+F}
+      else if(cl.k==='pts'){v=r.pts?String(r.pts):'–';col=r.pts?'#0f172a':'#94a3b8'}
+      else if(cl.k==='f'){v=String(r.f);col=r.f>=4?'#dc2626':'#475569'}
+      else if(cl.k==='ot'){v=r.ot?mt(r.ot):'–';col='#475569';font='500 24px '+F}
+      else{const m=r.q[+cl.k.slice(1)];v=m?mt(m):'–';col=m?'#475569':'#cbd5e1';font='500 24px '+F}
+      txt(v,cl.a==='center'?x+cl.w/2:x,y+39,font,col,cl.a);x+=cl.w});
+    y+=RH});
+  if(d.np.length){txt(fit('Not picked: '+d.np.join(', '),W-2*P,'500 24px '+F),P,y+38,'500 24px '+F,'#475569');y+=54}
+  g.fillStyle='#e2e8f0';g.fillRect(P-12,y+16,W-2*P+24,2);
+  txt('Made with '+d.app,P,y+60,'500 22px '+F,'#94a3b8');
+  return c;
+}
+async function sharePic(){
+  const c=drawPic(picData());if(!c){toast('This browser can’t make pictures: use Copy for WhatsApp instead');return}
+  const name='minutes-'+String(S.match.date||'game').replace(/\//g,'-')+'.png';dbg('sharePic',[]);
+  try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=blob&&new File([blob],name,{type:'image/png'});
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:tfull()+' minutes'});return}}
+  catch(e){if(e&&e.name==='AbortError')return}   // they closed the share menu
+  ui.picUrl=c.toDataURL('image/png');ui.picName=name;ui.sheet='pic';renderSheet();
+}
 function csvText(){
   const per=S.periods.map((_,i)=>i<NREG()?(scrim()?'H':'P')+(i+1):'OT'+(i-NREG()+1));
   const PM=plusMinus().pm,PB=pointsBy();let t='Jersey,Name,Tier,Target_Mins,Actual_Mins,Delta_Mins,'+per.join(',')+',Fouls,FouledOut,PlusMinus,Points\n';
@@ -2067,7 +2120,7 @@ function viewLive(){
     <div class="digits">${mmss(S.clockSeconds)}</div><div class="state">${stateTxt}</div></button>
   <div class="cloaux">${S.started?'<button class="btn ghost" data-act="resync">⚙ Resync to table clock</button>':''}<button class="btn ghost" data-act="glance:1">👁 Glance mode</button></div></div><div class="lvr">
   ${S.finished?`<div class="banner lock ftp"><div><b>Full time.</b> Send the minutes to the parents, then start a new match when you’re ready.${S.match.practice?` <span class="muted">${scrim()?'Scrimmage':'Practice'}: not saved to the season.</span>`:''}</div>
-    <div class="pbtns"><button class="btn pri" data-act="copy:wa">Copy WhatsApp summary</button>${overNow()&&S.score.ev.length?`<button class="btn" data-act="ftcheck">✓ Full-time check${ftBaskets().length?' · '+ftBaskets().length+' with no scorer':''}</button>`:''}<button class="btn" data-act="tab:logs">Stats &amp; season</button><button class="btn" data-act="askreset">New match</button></div>
+    <div class="pbtns"><button class="btn pri" data-act="copy:wa">Copy WhatsApp summary</button><button class="btn" data-act="sharepic">📷 Share picture</button>${overNow()&&S.score.ev.length?`<button class="btn" data-act="ftcheck">✓ Full-time check${ftBaskets().length?' · '+ftBaskets().length+' with no scorer':''}</button>`:''}<button class="btn" data-act="tab:logs">Stats &amp; season</button><button class="btn" data-act="askreset">New match</button></div>
     <textarea id="wa" readonly hidden>${esc(waText(false))}</textarea></div>`:''}
   ${pausedLong?'<div class="banner pause">⏸ Clock paused — minutes not counting</div>':''}
   ${(()=>{const fd=foulDanger();if(!fd)return '';
@@ -2300,7 +2353,7 @@ function viewLogs(){
   <h2>WhatsApp summary</h2><div class="seg"><button data-act="wafull:0" aria-pressed="${!ui.waFull}">For parents</button><button data-act="wafull:1" aria-pressed="${!!ui.waFull}">For coaches</button></div>
   <p class="note" style="margin-top:6px">${ui.waFull?'Includes tiers and target minutes. Keep it to the coaches.':'Minutes played, quarters, fouls and scoring, in shirt-number order. No tiers or target minutes, so nobody can read a ranking off it.'}</p>
   <textarea id="wa" readonly>${esc(waText(!!ui.waFull))}</textarea>
-  <div style="margin-top:8px"><button class="btn pri" data-act="copy:wa">Copy for WhatsApp${ui.waFull?' (coaches)':''}</button></div>
+  <div class="pbtns" style="margin-top:8px"><button class="btn pri" data-act="copy:wa">Copy for WhatsApp${ui.waFull?' (coaches)':''}</button><button class="btn" data-act="sharepic">📷 Share picture</button></div>
   ${S.score.ev.length?'<h2>Points by quarter</h2>'+qTable(qRows()):''}${pmSection()}<h2>Sub log</h2><div class="log">${L}</div>
   ${(()=>{const t=seasonTable();
     const head=`<div class="hline"><h2>Season</h2>${S.started&&!S.archived&&!S.match.practice?'<button class="btn sm" data-act="archive">Save this game</button>':''}<button class="btn sm ghost" data-act="sheet:import">+ Past game</button>${t?'<button class="btn sm ghost" data-act="sheet:season">Manage</button>':''}</div>`;
@@ -2520,6 +2573,10 @@ function renderSheet(){
     const x=ui.pb||{};
     h=`<h2>Passerelle rule</h2><p>${esc(x.in?pBreach(x.in):'')}</p><p class="muted">Breaking the rule can give the other team points. Use “anyway” for a replacement the referee or the other coach has agreed (e.g. after an injury), or to fix what the app recorded.</p>
     <div class="stack"><button class="btn pri" data-act="close">Cancel</button><button class="btn danger" data-act="pbgo">Bring them on anyway</button></div>`;
+  }else if(ui.sheet==='pic'){
+    h=`<h2>📷 Share picture</h2><img class="picimg" src="${ui.picUrl||''}" alt="Full-time minutes and score">
+    <p class="muted small">Long-press the picture to share or save it, or use the button. Then send it in WhatsApp.</p>
+    <div class="stack"><a class="btn pri" href="${ui.picUrl||''}" download="${esc(ui.picName||'minutes.png')}">Save the picture</a><button class="btn ghost" data-act="close">Close</button></div>`;
   }else if(ui.sheet==='sqpaste'){
     h=`<h2>📋 Paste a squad list</h2><p class="muted small">One player per line, number and name: <b>4 Sam Jones</b>, <b>#4 Sam</b> or <b>Sam Jones 4</b>. Add <b>T1</b>–<b>T4</b> on a line to set their tier. A list copied from WhatsApp or a spreadsheet works.</p>
     <textarea id="sqText" rows="9" placeholder="4 Sam Jones&#10;5 Alex Murphy T1&#10;7 Jordan Lee"></textarea>
@@ -2626,7 +2683,7 @@ function chgMoveHtml(){
     <div class="grid2" style="margin-top:8px"><input id="chgv" type="text" inputmode="numeric" placeholder="went on at mm:ss" style="min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px"><button class="btn" data-act="chgset">Move</button></div>
     <p class="note">Between ${mmss(L.hi)}${(()=>{const C=chgList(),p=C.length>1?C[C.length-2].c:len();return L.hi>=p-0.5?' ('+(C.length>1?'the change before':'start of '+qLabel(S.period))+')':''})()} and ${mmss(L.lo)}${L.lo<=S.clockSeconds+0.5?' (now)':''}.</p>`}
 /* ---------- debug trace: every engine action + what the app believed afterwards ---------- */
-const APP_VERSION='2.34.0 · 2026-12-06';
+const APP_VERSION='2.35.0 · 2026-12-06';
 let dbgDepth=0;
 function dbgInit(){S.debug={app:APP_VERSION,created:new Date().toISOString(),start:{config:JSON.parse(JSON.stringify(S.config)),roster:JSON.parse(JSON.stringify(S.roster)),closersIds:S.closersIds.slice(),periods:S.periods.slice(),focus:S.match.focus||null,scrim:S.match.scrim||0,owed:JSON.parse(JSON.stringify(seasonOwed()))},ev:[]}}
 const ids2n=a=>(a||[]).map(id=>{const p=P(id);return p?p.num:id});
@@ -2725,6 +2782,7 @@ function act(a,e){
     case 'menu':ui.sheet='menu';ui.sheetId=id;renderSheet();break;
     case 'pcard':ui.sheet='pcard';ui.sheetId=id;renderSheet();break;
     case 'wiz':ui.sheet='wiz';ui.wstep=+id||1;renderSheet();break;
+    case 'sharepic':sharePic();break;
     case 'wizskip':S.onboard=0;save();render();break;
     case 'wizdone':S.onboard=0;ui.sheet=null;ui.tab='plan';save();render();window.scrollTo(0,0);break;
     case 'adv':advSet(id==='1');render();break;
