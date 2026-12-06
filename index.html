@@ -260,6 +260,11 @@ td select,.field select,.field input{background:var(--bg);border:1px solid var(-
 .tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .tog.c[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 td.pn{width:100%;min-width:0}
+.welcome{background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;margin:6px 0}.welcome .pbtns{margin-top:8px}
+.advbtn{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;grid-template-areas:"t c" "s c";gap:2px 10px;width:100%;padding:12px 14px;cursor:pointer;min-height:56px;background:var(--panel);border:1px dashed var(--line);border-radius:14px;margin:10px 0}.advbtn .st{grid-area:t;font-family:var(--display);font-size:18px;letter-spacing:.04em;text-transform:uppercase}.advbtn .small{grid-area:s}.advbtn .chev{grid-area:c;align-self:center}
+.advtog{margin:4px 0 6px}
+.wdots{display:flex;gap:6px;margin-bottom:6px}.wdot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--muted)}.wdot.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.wtiers{display:flex;flex-direction:column;gap:6px;margin:8px 0}.wtr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}.wn{min-width:0;flex:1 1 120px}.wtr .seg button{min-width:44px}
 .pmore{color:var(--accent)}.pmin{display:block;font-size:12px;font-weight:600}.swipe{display:none;margin:4px 0}
 @media (max-width:700px){.swipe{display:block}}
 .tbl.sx{background:linear-gradient(to left,var(--panel) 30%,transparent) right/40px 100% no-repeat local,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.45),transparent) right/14px 100% no-repeat scroll;background-color:var(--panel)}.pname{width:100%;min-width:84px}
@@ -371,10 +376,12 @@ function blankTeam(name,base,q){   // base: copy another team's rules (not its p
   const roster=Array.from({length:10},(_,i)=>({id:'n'+(i+1),num:null,name:'Player '+(i+1),tier:2,active:true,starter:i<5,bh:false}));   // no numbers yet: the coach types the real ones, and copied players keep theirs
   const config={...DEF_CFG,...(base||{t1Floor:0,bhFloor:0}),tierMins:{...DEF_CFG.tierMins,...((base||{}).tierMins||{})},teamName:name||'New team',teamFull:''};
   if(q){config.quarterMins=q;config.otLengthMins=OT_FOR[q]||config.otLengthMins}
-  return freshMatch({roster,config,closersIds:roster.slice(0,5).map(p=>p.id),match:{opp:''}});
+  const o=freshMatch({roster,config,closersIds:roster.slice(0,5).map(p=>p.id),match:{opp:''}});o.onboard=1;return o;   // a new team gets the welcome card
 }
 function loadState(id){try{const raw=localStorage.getItem(teamKeys(id).m);if(raw){const o=JSON.parse(raw);if(o&&o.schemaVersion===2)return o}}catch(e){}return null}
+const FIRST_RUN=!localStorage.getItem(TEAMS_KEY)&&!loadState('t1');   // a brand-new install: the welcome card, and Setup starts with the advanced sections tucked away
 let S=loadState(TM.cur)||(TM.cur==='t1'?freshMatch():blankTeam());
+if(FIRST_RUN)S.onboard=1;
 function normState(){
 S.config=(c=>{if(c&&c.foulAware===true)c.foulAware='gentle';if(c&&c.foulAware===false)c.foulAware='off';return c})(S.config||{});
 S.config={...DEF_CFG,...S.config,tierMins:{...DEF_CFG.tierMins,...(S.config||{}).tierMins}};S.fixed=S.fixed||{};S.applied=S.applied||{};S.halves=S.halves||{};S.pinned=S.pinned||{};S.moves=S.moves||{};S.score=S.score||{us:0,them:0,ev:[]};S.foulAck=S.foulAck||{};S.undo=Array.isArray(S.undo)?S.undo:[];S.subLogs=Array.isArray(S.subLogs)?S.subLogs:[];S.adj=S.adj||{};S.qGrid=S.qGrid||{};S.pgrp=S.pgrp||{};S.plan=S.plan||{};S.tos=S.tos||[];S.tf=S.tf||{};S.lineSecs=S.lineSecs||{};if(S.roster.every(p=>p.bh===undefined))S.roster.forEach(p=>p.bh=SEED_BH.includes(p.num));S.tfThem=S.tfThem||{};if(!S.match.id)S.match.id='g'+Date.now().toString(36);
@@ -1534,6 +1541,38 @@ function readSetup(text){
   try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));return o&&o.v===1&&Array.isArray(o.roster)&&o.roster.length&&o.config&&typeof o.config==='object'?o:null}catch(e){return null}
 }
 // replaces this device's squad and settings (never mid-game); a season backup works too, its games are left alone
+// a squad list pasted from anywhere (WhatsApp, a spreadsheet, a club list): one player per line, number and name in either order,
+// optionally a tier (T1–T4). "4 Sam Jones", "#4 Sam Jones", "Sam Jones 4", "4, Sam Jones, T2", "Sam Jones" all work
+function parseSquad(text){
+  const out=[],seen=new Set();
+  String(text||'').split(/\r?\n/).forEach(raw=>{
+    let l=raw.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/^[\s\-–—•*·>]+/,'').trim();
+    if(!l)return;
+    if(!/\d/.test(l)&&/^(no\.?|num(ber)?|#)?[\s,;\t|]*(name|player|players)s?([\s,;\t|]+(no\.?|num(ber)?|#|tier|shirt))*$/i.test(l))return;   // a header row
+    let tier=null;l=l.replace(/(^|[\s,;\t|(])T([1-4])(?=$|[\s,;\t|)])/i,(m,a,t)=>{tier=+t;return a}).replace(/\(\s*\)/g,'').trim();
+    let num=null,name=l;
+    const parts=l.split(/\s*[,;\t|]\s*/).filter(Boolean);
+    if(parts.length>1){const ni=parts.findIndex(x=>/^#?\d{1,3}$/.test(x));if(ni>=0){num=+parts[ni].replace('#','');parts.splice(ni,1)}name=parts.join(' ')}
+    else{let m=l.match(/^#?(\d{1,3})[\s.:)\-–]+(.+)$/);if(m){num=+m[1];name=m[2]}else if((m=l.match(/^(.+?)[\s(#\-–]+(\d{1,3})\)?$/))){name=m[1];num=+m[2]}else if(/^#?\d{1,3}$/.test(l)){num=+l.replace('#','');name=''}}
+    name=name.replace(/\s+/g,' ').replace(/^[\s\-–.:#]+|[\s\-–.:]+$/g,'').slice(0,40);
+    if(!name&&num==null)return;if(!name)name='#'+num;
+    if(num!=null&&seen.has(num))num=null;if(num!=null)seen.add(num);
+    out.push({num,name,tier});
+  });
+  return out.slice(0,30);
+}
+// replace the squad with a pasted list (first five start and close), or add the new names to it. Not once the game has started
+function applySquad(list,mode){
+  if(S.started)return {err:'started'};if(!list.length)return {n:0};
+  const t=Date.now().toString(36),mk=(x,i,starter)=>({id:'q'+t+i,num:x.num,name:x.name,tier:x.tier||2,active:true,hot:false,cold:false,starter,bh:false});
+  let n=0;
+  if(mode==='replace'){
+    S.roster=list.map((x,i)=>mk(x,i,i<5));n=S.roster.length;S.stats={};S.roster.forEach(p=>st(p.id));
+    S.closersIds=S.roster.slice(0,5).map(p=>p.id);S.onCourtIds=[];S.plan={};S.fixed={};S.applied={};S.halves={};S.pinned={};S.moves={};S.adj={};S.swapSt={};S.pgrp={};
+  }else list.forEach((x,i)=>{if(x.num!=null&&S.roster.some(p=>p.num===x.num)||S.roster.some(p=>p.name.toLowerCase()===x.name.toLowerCase()))return;const p=mk(x,i,false);S.roster.push(p);st(p.id);n++});
+  replan();dbg('pasteSquad',[mode,n]);save();
+  return {n,noNum:list.filter(x=>x.num==null).length};
+}
 function applySetup(text){
   let o=readSetup(text),fromBackup=false;
   if(!o){const b=readBackup(text);if(b&&Array.isArray(b.roster)&&b.roster.length){o=b;fromBackup=true}}
@@ -2151,13 +2190,14 @@ function viewSetup(){
     <td class="pn"><input type="text" id="nm-${p.id}" data-chg="name:${p.id}" value="${esc(p.name)}" class="pname"><button class="ptags" data-act="pcard:${p.id}" aria-label="#${p.num??'?'} ${esc(p.name)}: starter, closer, position and more">${!p.active?'<b class="trk way">Out</b>':''}${pTags(p).map(t=>`<span>${t}</span>`).join('')}<span class="muted">${p.active&&!st(p.id).fouledOut?m1(T[p.id]||0)+'m'+(CU.give[p.id]?` <span class="trk short">+${m1(CU.give[p.id])} catch-up</span>`:CU.take[p.id]?` −${m1(CU.take[p.id])}`:''):''}</span><span class="pmore">more ›</span></button></td>
     <td><select id="tier-${p.id}" data-chg="tier:${p.id}">${[1,2,3,4].map(t=>`<option value="${t}" ${p.tier===t?'selected':''}>T${t}</option>`).join('')}</select></td></tr>`).join('');
   const cw=coreWarn(),onoff=v=>v?'on':'off',anyN=v=>v?String(v):'any';
-  const sec=(id,title,sum,body,warn)=>{const open=secOpen(id)||!!warn;return `<section class="sec${warn?' secwarn':''}"><button class="sechd" data-act="sec:${id}" aria-expanded="${open}"><span class="st">${warn?'⚠ ':''}${title}</span><span class="ss">${sum}</span><span class="chev" aria-hidden="true">${open?'▴':'▾'}</span></button>${open?`<div class="secbd">${['mins','court','subs','hot'].includes(id)?gameOnNote():''}${body}</div>`:''}</section>`};
+  const sec=(id,title,sum,body,warn)=>{if(ADV_SECS.includes(id)&&!advOn()&&!warn)return '';const open=secOpen(id)||!!warn;return `<section class="sec${warn?' secwarn':''}"><button class="sechd" data-act="sec:${id}" aria-expanded="${open}"><span class="st">${warn?'⚠ ':''}${title}</span><span class="ss">${sum}</span><span class="chev" aria-hidden="true">${open?'▴':'▾'}</span></button>${open?`<div class="secbd">${['mins','court','subs','hot'].includes(id)?gameOnNote():''}${body}</div>`:''}</section>`};
   return `<button class="teambar" data-act="sheet:teams" aria-label="Teams: switch or add a team"><span class="tbn">${esc(tfull())}</span><span class="muted small">4×${c.quarterMins}${c.passerelle?' · Passerelle':''} · ${TM.ids.length>1?TM.ids.length+' teams · switch':'add a team'} ▾</span></button>
+  ${S.onboard?`<div class="welcome"><div><b>👋 New here?</b> Three quick steps: your team, your squad, then how much each player plays.</div><div class="pbtns"><button class="btn pri" data-act="wiz:1">Get started</button><button class="btn ghost" data-act="wizskip">Not now</button></div></div>`:''}
   <button class="btn pri" style="width:100%;margin:6px 0 10px" data-act="sheet:gameday">⚡ Game-day setup — who's here, starters, opponent</button>
   <h3 class="grp">This team</h3>
   ${sec('squad','Squad &amp; tiers',`${availList().length} here · starters ${nStart}/5 · closers ${nClose}/5`,`  <div class="status"><span class="chip ${nStart===5?'go':'warn'}">Starters ${nStart}/5</span><span class="chip ${nClose===5?'go':'warn'}">Closers ${nClose}/5</span><span class="chip ${panelOver()?'warn':'acc'}">${availList().length} active${panelOver()?' · limit '+panelMax():''}</span>${noNum().length?`<span class="chip warn">${noNum().length} need${noNum().length===1?'s':''} a number</span>`:''}${pShort()?'<span class="chip warn">Passerelle needs 10</span>':''}</div>
   <div class="tbl" style="margin-top:8px"><table><thead><tr><th>#</th><th>Name · tap for more</th><th>Tier</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="pbtns" style="margin-top:8px"><button class="btn" data-act="${teamBusy()?'askadd:new':'addplayer'}">+ Add player</button>${TM.ids.length>1?`<button class="btn" data-act="${teamBusy()?'askadd:copy':'sheet:copyp'}">+ From another team</button>`:''}</div>
+  <div class="pbtns" style="margin-top:8px"><button class="btn" data-act="${teamBusy()?'askadd:new':'addplayer'}">+ Add player</button><button class="btn" data-act="sheet:sqpaste">📋 Paste a list</button>${TM.ids.length>1?`<button class="btn" data-act="${teamBusy()?'askadd:copy':'sheet:copyp'}">+ From another team</button>`:''}</div>
   <div class="field" style="margin-top:10px"><label>Match-day limit</label>${seg('panelMax',[0,10,12,15],c.panelMax,o=>o?String(o):'Off')}<span class="muted small">Most leagues allow 12 on the scoresheet. With a bigger squad, the game-day list counts who's picked, warns if it's too many, and records who sat out so you can rotate it fairly.</span></div>
   <p class="note">Set the rough minutes per tier below; the app rounds each target to the half-minute. ✕ removes a player from the squad for good (their season minutes stay in the season table). For one game, use "Out" instead. Marking someone "Out" mid-game redistributes their remaining minutes and keeps what they have already played.</p>
 `)}
@@ -2176,10 +2216,10 @@ function viewSetup(){
     <div class="field"><label>Season catch-up</label>${seg('catchUp',[0,1,2,3],+c.catchUp||0,o=>o?'up to '+o+' min':'Off')}<span class="muted small">Players behind their season minutes get some back this game, taken from T1s first. Practice games don't count.</span></div>
   </div>`)}
   ${sec('court','Who\'s on court',`core ${c.strongFloor} · T1s ${anyN(c.t1Floor)}${t1FloorEff()<(+c.t1Floor||0)?' ('+t1FloorEff()+' today)':''} · ball-handlers ${anyN(+c.bhFloor)}${+c.fwdFloor?' · forwards '+c.fwdFloor:''}`,`<div class="fields">
-    <div class="field"><label>Core floor (T1+T2 on court)</label>${seg('strongFloor',[2,3,4],c.strongFloor)}<span class="muted small">At least this many T1/T2 players on court at all times. 3 suits a squad with 6 or fewer core players.</span>${coreWarn()?`<span class="small" style="color:var(--warn)">⚠ ${esc(coreWarn())}</span>`:''}</div>
+    <div class="field"><label>Core players (T1 + T2) on court, at least</label>${seg('strongFloor',[2,3,4],c.strongFloor)}<span class="muted small">At least this many T1/T2 players on court at all times. 3 suits a squad with 6 or fewer core players.</span>${coreWarn()?`<span class="small" style="color:var(--warn)">⚠ ${esc(coreWarn())}</span>`:''}</div>
     <div class="field"><label>T1s on court, at least</label>${seg('t1Floor',[0,1,2,3],c.t1Floor,o=>o?String(o):'Any')}<span class="muted small">Stops the plan putting out lineups with only one T1. With 4 T1s, 2 fits every block.${(()=>{const e=t1FloorEff(),n=availList().filter(p=>p.tier===1).length;return e<(+c.t1Floor||0)?` <b style="color:var(--warn)">With ${n} T1${n===1?'':'s'} here, the plan keeps ${e||'no'} T1${e===1?'':'s'} on at all times: ${+c.t1Floor} would play ${n===1?'them':'them all'} well past their minutes.</b>`:''})()}</span></div>
-    <div class="field"><label>Ball-handlers on court, at least</label>${seg('bhFloor',[0,1,2],+c.bhFloor||0,o=>o?String(o):'Any')}<span class="muted small">Tag with <b>BH</b> in the squad list. Now: ${S.roster.filter(p=>p.bh&&p.active).map(p=>'#'+(p.num??'?')).join(', ')||'nobody tagged'}.</span></div>
-    <div class="field"><label>Forwards on court, at least</label>${seg('fwdFloor',[0,1,2,3],+c.fwdFloor||0,o=>o?String(o):'Any')}<span class="muted small">Set each player's position in the squad list (<b>Pos</b>: G, F or G/F). G/F counts as a forward. The plan keeps this many on unless too few are here. Not in a scrimmage. Forwards: ${S.roster.filter(p=>isFwd(p)&&p.active).map(p=>'#'+(p.num??'?')).join(', ')||'nobody set'}.${(()=>{const f=+c.fwdFloor||0,n=fwdPool().length;if(f&&n<f)return ` <b style="color:var(--warn)">Only ${n} here: the plan keeps ${n||'no'} on.</b>`;const need=f*sum(S.periods)/60,have=sum(fwdPool().map(p=>T[p.id]||0));return f&&have<need-2?` <b style="color:var(--warn)">${f} on all game is ${Math.round(need)} forward minutes, but the forwards' targets add up to ${Math.round(have)}: they'll play over their targets, or tag more players G/F.</b>`:''})()}</span></div>
+    <div class="field"><label>Ball-handlers on court, at least</label>${seg('bhFloor',[0,1,2],+c.bhFloor||0,o=>o?String(o):'Any')}<span class="muted small">Tick <b>Ball-handler</b> on a player’s card (tap their tags in the squad list). Now: ${S.roster.filter(p=>p.bh&&p.active).map(p=>'#'+(p.num??'?')).join(', ')||'nobody tagged'}.</span></div>
+    <div class="field"><label>Forwards on court, at least</label>${seg('fwdFloor',[0,1,2,3],+c.fwdFloor||0,o=>o?String(o):'Any')}<span class="muted small">Set each player’s <b>Position</b> on their card (tap their tags in the squad list). G/F counts as a forward. The plan keeps this many on unless too few are here. Not in a scrimmage. Forwards: ${S.roster.filter(p=>isFwd(p)&&p.active).map(p=>'#'+(p.num??'?')).join(', ')||'nobody set'}.${(()=>{const f=+c.fwdFloor||0,n=fwdPool().length;if(f&&n<f)return ` <b style="color:var(--warn)">Only ${n} here: the plan keeps ${n||'no'} on.</b>`;const need=f*sum(S.periods)/60,have=sum(fwdPool().map(p=>T[p.id]||0));return f&&have<need-2?` <b style="color:var(--warn)">${f} on all game is ${Math.round(need)} forward minutes, but the forwards' targets add up to ${Math.round(have)}: they'll play over their targets, or tag more players G/F.</b>`:''})()}</span></div>
     <div class="field"><label>Lowest tier one at a time</label>${seg('spreadLow',[true,false],c.spreadLow,o=>o?'On':'Off')}<span class="muted small">Spreads the T4s out so two are rarely on court together.</span></div>
     <div class="field"><label>Rest guard</label>${seg('restMaxMins',[0,6,8,10],c.restMaxMins,o=>o?o+' min':'Off')}<span class="muted small">Plans around long stints and flags anyone on this long.</span></div>
     <div class="field"><label>Foul-aware plan</label>${seg('foulAware',['gentle','strict','off'],c.foulAware,o=>({gentle:'Gentle',strict:'Strict',off:'Off'})[o])}<span class="muted small">2 fouls in the 1st half, 3 before Q4, or 4. Gentle moves their minutes later; Strict sits them at the next change.</span></div>
@@ -2187,9 +2227,9 @@ function viewSetup(){
   ${sec('subs','Subs &amp; closers',`max ${anyN(+c.maxSubs)} at once · mini subs ${c.miniSubs||'off'} · lock ${c.closerLockSeconds?'last '+c.closerLockSeconds/60+':00':'off'}`,`<div class="fields">
     <div class="field"><label>Most players changed at once</label>${seg('maxSubs',[2,3,4,0],+c.maxSubs||0,o=>o?String(o):'Any')}<span class="muted small">Keeps the rest of the five together. 3 is as fair as no limit. 2 adds an extra one-player change when needed.</span></div>
     <div class="field"><label>…at quarter breaks</label>${seg('maxSubsBreaks',[true,false],c.maxSubsBreaks!==false,o=>o?'Same limit':'No limit')}<span class="muted small">Quarter breaks are a natural moment for a bigger change, if you'd rather allow it.</span></div>
-    <div class="field"><label>Mini subs (half-shifts) per quarter</label>${seg('miniSubs',[0,1,2],c.miniSubs,o=>o?String(o):'Off')}<span class="muted small">One mid-block change when it gets someone closer to their minutes.${gridNote()}${+c.maxSubs===2&&(c.miniSubs|0)<2?' <b>Using 2</b> while "most changed at once" is 2.':''}</span></div>
+    <div class="field"><label>Mini subs: extra mid-shift changes per quarter</label>${seg('miniSubs',[0,1,2],c.miniSubs,o=>o?String(o):'Off')}<span class="muted small">One mid-block change when it gets someone closer to their minutes.${gridNote()}${+c.maxSubs===2&&(c.miniSubs|0)<2?' <b>Using 2</b> while "most changed at once" is 2.':''}</span></div>
     <div class="field"><label>Shortest stint after coming on mid-quarter</label>${seg('minStint',[0,3,4,5],+c.minStint||0,o=>o?o+' min':'Off')}<span class="muted small">Someone the plan brings on during a quarter plays at least this long (or to the end of the quarter), so nobody goes on and straight back off. A quarter’s starters can still rest and go back on. Minutes can land a little further from the targets. Not in a scrimmage.</span></div>
-    <div class="field"><label>Closers lock</label>${seg('closerLockSeconds',[0,120,240],c.closerLockSeconds,o=>o?'Last '+o/60+':00':'Off')}<span class="muted small">Your five closers (C in the squad list) play the end of Q4. Changes stop then.${gridNote()}</span></div>
+    <div class="field"><label>Closers lock</label>${seg('closerLockSeconds',[0,120,240],c.closerLockSeconds,o=>o?'Last '+o/60+':00':'Off')}<span class="muted small">Your five closers (tick Closer on a player’s card) play the end of Q4. Changes stop then.${gridNote()}</span></div>
     <div class="field"><label>Closers in overtime</label>${seg('lockOT',[true,false],c.lockOT,o=>o?'Locked':'Free')}<span class="muted small">Locked: the closers play all of overtime (needs the closers lock on). Free: subs carry on as normal.</span></div>
   </div>`)}
   ${sec('hot','More rules',`hot &amp; cold: bonus ${onoff(c.hotBonusMode)} · cold −${c.coldTrimMins}m`,`<div class="fields">
@@ -2198,6 +2238,7 @@ function viewSetup(){
     <div class="field"><label>Cold trim</label>${seg('coldTrimMins',[1,2,3],c.coldTrimMins,o=>'−'+o+'m')}<span class="muted small">A player marked ❄️ cold sits at the next change and loses this much off their target. It goes to the T1/T2s.</span></div>
     <div class="field"><label>Never below (bench floor)</label>${seg('devFloorMins',[3,4,6],c.devFloorMins,o=>o+' min')}<span class="muted small">When the hot bonus borrows minutes, nobody is taken below this.</span></div>
   </div>`)}
+  ${advOn()?`<button class="btn ghost sm advtog" data-act="adv:0">Fewer options</button>`:`<button class="advbtn" data-act="adv:1"><span class="st">More options</span><span class="muted small">Who’s on court, subs &amp; closers, hot &amp; cold and other rules. The defaults suit most teams.</span><span class="chev" aria-hidden="true">▾</span></button>`}
   ${sec('team','Name, sharing &amp; reset',`${esc(tn())}${tfull()!==tn()?' · '+esc(tfull()):''} · copy setup · new match`,`<div class="fields">
     <div class="field"><label for="tname">Short name</label><input id="tname" class="inp" type="text" data-chg="cfgtxt:teamName" value="${esc(S.config.teamName||'')}" placeholder="e.g. Tigers"><span class="muted small">On the score bar and glance screen, where space is tight.</span></div>
     <div class="field"><label for="tfull">Full name</label><input id="tfull" class="inp" type="text" data-chg="cfgtxt:teamFull" value="${esc(S.config.teamFull||'')}" placeholder="e.g. Riverside Tigers U14"><span class="muted small">On printouts, summaries and the team list. Leave blank to use the short name.</span></div>
@@ -2206,7 +2247,7 @@ function viewSetup(){
   <div class="grid2"><button class="btn pri" data-act="copy:setup">📋 Copy setup</button><button class="btn" data-act="sheet:setupin">📥 Paste a setup</button></div>
   <textarea id="setup" readonly style="position:absolute;left:-9999px;width:1px;height:1px">${esc(setupText())}</textarea>
   <p class="note">Copies this team’s squad (names, numbers, tiers, starters, closers, ball-handlers), name and settings as one block of text. Send it by WhatsApp or email, then <b>Paste a setup</b> on your tablet or your assistant coach’s phone. Season games aren’t included: use Logs → Copy season backup for those.</p>
-  <h3>Reset</h3><div class="stack">
+  <h3>Reset</h3><div class="stack"><button class="btn ghost" data-act="wiz:1">👋 Getting-started steps</button>
     <button class="btn danger" data-act="askreset">New match — clear clock, minutes &amp; fouls</button>
     <button class="btn danger" data-act="askfactory">Reset this team to defaults</button>
   </div>
@@ -2223,7 +2264,10 @@ function viewSetup(){
   <p class="note" style="text-align:center">${esc(APP_NAME)} · version ${esc(APP_VERSION)} · <button class="btn sm ghost" data-act="sheet:about">About &amp; privacy</button>${ABOUT.site?` · <a href="${esc(ABOUT.site)}guide.html" target="_blank" rel="noopener">How to use it</a>`:''}</p>`;
 }
 const SEC_DEF={squad:1};
-function secOpen(id){if(!ui.sec){ui.sec={...SEC_DEF};try{const v=JSON.parse(localStorage.getItem('pumas_setup_open')||'null');if(v&&typeof v==='object')ui.sec=v}catch(e){}}return !!ui.sec[id]}
+function secOpen(id){if(!ui.sec){ui.sec={...SEC_DEF,...(FIRST_RUN?{adv:false}:{})};try{const v=JSON.parse(localStorage.getItem('pumas_setup_open')||'null');if(v&&typeof v==='object')ui.sec=v}catch(e){}}return !!ui.sec[id]}
+const ADV_SECS=['court','subs','hot'];
+function advOn(){secOpen('adv');return ui.sec.adv!==false}   // off only for a new install until they ask; everyone else keeps every section
+function advSet(on){secOpen('adv');ui.sec.adv=!!on;try{localStorage.setItem('pumas_setup_open',JSON.stringify(ui.sec))}catch(e){}}
 function secToggle(id){secOpen(id);ui.sec[id]=!ui.sec[id];try{localStorage.setItem('pumas_setup_open',JSON.stringify(ui.sec))}catch(e){}}
 function pmSection(){
   const {pm,units,counted}=plusMinus();if(!counted)return S.score.ev.length?'':'';
@@ -2461,6 +2505,23 @@ function renderSheet(){
     const x=ui.pb||{};
     h=`<h2>Passerelle rule</h2><p>${esc(x.in?pBreach(x.in):'')}</p><p class="muted">Breaking the rule can give the other team points. Use “anyway” for a replacement the referee or the other coach has agreed (e.g. after an injury), or to fix what the app recorded.</p>
     <div class="stack"><button class="btn pri" data-act="close">Cancel</button><button class="btn danger" data-act="pbgo">Bring them on anyway</button></div>`;
+  }else if(ui.sheet==='sqpaste'){
+    h=`<h2>📋 Paste a squad list</h2><p class="muted small">One player per line, number and name: <b>4 Sam Jones</b>, <b>#4 Sam</b> or <b>Sam Jones 4</b>. Add <b>T1</b>–<b>T4</b> on a line to set their tier. A list copied from WhatsApp or a spreadsheet works.</p>
+    <textarea id="sqText" rows="9" placeholder="4 Sam Jones&#10;5 Alex Murphy T1&#10;7 Jordan Lee"></textarea>
+    <div class="stack" style="margin-top:8px">${S.started?'<p class="muted small">You can paste a list before the game starts, or after New match.</p>':`<button class="btn pri" data-act="sqgo:replace">Replace the squad (${S.roster.length} now)</button><button class="btn" data-act="sqgo:add">Add them to the squad</button>`}<button class="btn ghost" data-act="close">Cancel</button></div>`;
+  }else if(ui.sheet==='wiz'){
+    const w=ui.wstep||1,c=S.config,dots=[1,2,3].map(i=>`<span class="wdot ${i===w?'on':''}">${i}</span>`).join('');
+    if(w===1)h=`<div class="wdots">${dots}</div><h2>Your team</h2>
+      <div class="field"><label for="wname">Team name</label><input id="wname" class="inp" type="text" data-chg="cfgtxt:teamName" value="${esc(c.teamName||'')}" placeholder="e.g. Tigers"></div>
+      <div class="field"><label>Quarter length</label>${seg('quarterMins',[6,7,8,10],c.quarterMins,o=>o+' min')}<span class="muted small">Check your league’s rules. You can change this, and how often you sub, in Setup → Game &amp; minutes.</span></div>
+      <div class="stack" style="margin-top:10px"><button class="btn pri" data-act="wiz:2">Next: your squad →</button><button class="btn ghost" data-act="close">Later</button></div>`;
+    else if(w===2)h=`<div class="wdots">${dots}</div><h2>Your squad</h2><p class="muted small">Paste your players, one per line: <b>4 Sam Jones</b> or <b>Sam Jones 4</b>. A list from WhatsApp or a spreadsheet works.</p>
+      <textarea id="sqText" rows="9" placeholder="4 Sam Jones&#10;5 Alex Murphy&#10;7 Jordan Lee"></textarea>
+      <div class="stack" style="margin-top:8px">${S.started?'<p class="muted small">The game has started: change the squad after New match.</p>':'<button class="btn pri" data-act="sqgo:replace">Use this list →</button>'}<button class="btn" data-act="wiz:3">Skip: I’ll type them in Setup</button><button class="btn ghost" data-act="wiz:1">← Back</button></div>`;
+    else h=`<div class="wdots">${dots}</div><h2>How much each plays</h2><p class="muted small">Put each player in a tier. The plan gives each tier its minutes and shares them fairly: <b>T1</b> ${mt(c.tierMins[1])} min, <b>T2</b> ${mt(c.tierMins[2])}, <b>T3</b> ${mt(c.tierMins[3])}, <b>T4</b> ${mt(c.tierMins[4])} (you can change these). T4s still get real court time.</p>
+      <div class="wtiers">${S.roster.filter(p=>p.active).map(p=>`<div class="wtr"><span class="wn"><b>#${p.num??'?'}</b> ${esc(p.name)}</span><div class="seg">${[1,2,3,4].map(t=>`<button data-act="tierset:${p.id}:${t}" aria-pressed="${p.tier===t}">T${t}</button>`).join('')}</div></div>`).join('')}</div>
+      <p class="muted small">Starters and closers: pick them on game day (⚡ Game-day setup), or on each player’s card in the squad list.</p>
+      <div class="stack" style="margin-top:8px"><button class="btn pri" data-act="wizdone">Done: show me the plan →</button><button class="btn ghost" data-act="wiz:2">← Back</button></div>`;
   }else if(ui.sheet==='pcard'){
     const p=P(ui.sheetId);
     const tg=(act,on,lbl,sub)=>`<button class="btn pctog" data-act="${act}:${p.id}" aria-pressed="${!!on}"><span>${lbl}</span><span class="muted small">${sub}</span></button>`;
@@ -2550,7 +2611,7 @@ function chgMoveHtml(){
     <div class="grid2" style="margin-top:8px"><input id="chgv" type="text" inputmode="numeric" placeholder="went on at mm:ss" style="min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px"><button class="btn" data-act="chgset">Move</button></div>
     <p class="note">Between ${mmss(L.hi)}${(()=>{const C=chgList(),p=C.length>1?C[C.length-2].c:len();return L.hi>=p-0.5?' ('+(C.length>1?'the change before':'start of '+qLabel(S.period))+')':''})()} and ${mmss(L.lo)}${L.lo<=S.clockSeconds+0.5?' (now)':''}.</p>`}
 /* ---------- debug trace: every engine action + what the app believed afterwards ---------- */
-const APP_VERSION='2.32.0 · 2026-12-06';
+const APP_VERSION='2.33.0 · 2026-12-06';
 let dbgDepth=0;
 function dbgInit(){S.debug={app:APP_VERSION,created:new Date().toISOString(),start:{config:JSON.parse(JSON.stringify(S.config)),roster:JSON.parse(JSON.stringify(S.roster)),closersIds:S.closersIds.slice(),periods:S.periods.slice(),focus:S.match.focus||null,scrim:S.match.scrim||0,owed:JSON.parse(JSON.stringify(seasonOwed()))},ev:[]}}
 const ids2n=a=>(a||[]).map(id=>{const p=P(id);return p?p.num:id});
@@ -2648,6 +2709,15 @@ function act(a,e){
     case 'foulm':addFoul(id,-1);ui.sheet=null;render();break;
     case 'menu':ui.sheet='menu';ui.sheetId=id;renderSheet();break;
     case 'pcard':ui.sheet='pcard';ui.sheetId=id;renderSheet();break;
+    case 'wiz':ui.sheet='wiz';ui.wstep=+id||1;renderSheet();break;
+    case 'wizskip':S.onboard=0;save();render();break;
+    case 'wizdone':S.onboard=0;ui.sheet=null;ui.tab='plan';save();render();window.scrollTo(0,0);break;
+    case 'adv':advSet(id==='1');render();break;
+    case 'tierset':{const p=P(id),t=+v;if(p&&[1,2,3,4].includes(t)&&p.tier!==t){p.tier=t;dbg('setup:tier',[id,t]);replan();save();render()}break}
+    case 'sqgo':{const list=parseSquad(($('#sqText')||{}).value);if(!list.length){toast('No players found: one per line, e.g. 4 Sam Jones');break}
+      const r=applySquad(list,id==='add'?'add':'replace');if(r.err){toast('Change the squad before the game starts, or after New match');break}
+      const msg=(id==='add'?r.n+' added':r.n+' players')+(r.noNum?' · '+r.noNum+' without a number: add it in the squad list':'');
+      if(ui.sheet==='wiz'){ui.wstep=3}else ui.sheet=null;render();toast(msg);break}
     case 'hot':ui.sheet=null;setHot(id);render();break;
     case 'swap':{const back=ui.swap?ui.swap.back:ui.sheet==='gameday'?'gameday':null;if(!id){ui.swap={a:null,back};ui.sheet='swap';renderSheet();break}
       const ms=swapMates(id);ui.swap={a:id,b:ms.length===1?ms[0].id:null,back};ui.sheet='swap';renderSheet();break}
