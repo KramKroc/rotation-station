@@ -2575,8 +2575,8 @@ function renderSheet(){
     <p class="small" style="margin:10px 0 4px"><b>Who's here?</b> Tap to mark in or out · <b>S</b> = starter <span class="chip ${nS===5?'go':'warn'}">Starters ${nS}/5</span> <span class="chip ${over?'warn':'acc'}">${mx&&S.roster.length>mx?`${nA} of ${S.roster.length} picked${over?' · limit '+mx:''}`:nA+' here'}</span></p>
     ${noNum().length?`<p class="note" style="color:var(--warn)">⚠ ${esc(noNum().map(p=>p.name).join(', '))} need${noNum().length===1?'s':''} a shirt number before tip-off (Setup → Squad &amp; tiers).</p>`:''}
     ${over?`<p class="note">Only ${mx} can play (Setup → Squad). Mark ${nA-mx} as not picked. “Sat out” counts this season’s games each player wasn’t picked.</p>`:''}
-    <div class="gdl">${rows.map(p=>`<div class="gdr ${p.active?'':'off'}"><button class="btn gdh" data-act="gdhere:${p.id}" aria-pressed="${p.active}"${S.started&&p.active&&played(p.id)>0?' disabled':''}>${p.active?'✓':'✕'} <b>#${p.num??'?'}</b> <s>${esc(p.name)}</s> <span class="tier t${p.tier}">T${p.tier}</span>${so[p.num]?`<span class="muted small gso">sat out ${so[p.num]}</span>`:''}</button>${p.active||S.started?`<button class="tog c" data-act="gdstart:${p.id}" aria-pressed="${!!p.starter&&p.active}" ${p.active&&!S.started?'':'disabled'}>S</button>`:`<button class="tog c gdwhy" data-act="gdnp:${p.id}" aria-label="${p.np?'Not picked, tap for not here':'Not here, tap for not picked'}">${p.np?'Not<br>picked':'Not<br>here'}</button>`}</div>`).join('')}</div>
-    ${S.started?'<p class="note">The game has started, so starters are set, and anyone who has played stays in. A late arrival can still be marked in. For an injury, use ⋯ on the player’s card on the Live tab (their minutes so far are kept).</p>':''}
+    <div class="gdl">${rows.map(p=>`<div class="gdr ${p.active?'':'off'}"><button class="btn gdh" data-act="gdhere:${p.id}" aria-pressed="${p.active}"${S.started&&p.active?' disabled':''}>${p.active?'✓':'✕'} <b>#${p.num??'?'}</b> <s>${esc(p.name)}</s> <span class="tier t${p.tier}">T${p.tier}</span>${so[p.num]?`<span class="muted small gso">sat out ${so[p.num]}</span>`:''}</button>${p.active||S.started?`<button class="tog c" data-act="gdstart:${p.id}" aria-pressed="${!!p.starter&&p.active}" ${p.active&&!S.started?'':'disabled'}>S</button>`:`<button class="tog c gdwhy" data-act="gdnp:${p.id}" aria-label="${p.np?'Not picked, tap for not here':'Not here, tap for not picked'}">${p.np?'Not<br>picked':'Not<br>here'}</button>`}</div>`).join('')}</div>
+    ${S.started?'<p class="note">The game has started, so starters are set and everyone who’s here stays in. A late arrival can still be marked in. For an injury or someone who has to leave, use ⋯ on the player’s card on the Live tab (their minutes so far are kept).</p>':''}
     <div class="field" style="margin-top:10px"><label for="captsel">Captain</label><select id="captsel" data-chg="capt"><option value="">None</option>${S.roster.slice().sort((a,b)=>(a.num??999)-(b.num??999)).map(p=>`<option value="${p.id}" ${p.capt?'selected':''}>#${p.num??'?'} ${esc(p.name)}</option>`).join('')}</select><span class="muted small">Shown as (Capt.) on the rotation sheet, the rotation card and the summary. The glance screen says when they’re on the bench, so you can name a floor captain.</span></div>
     ${scrimHtml()}
     ${scrim()?'':focusHtml()}
@@ -2610,9 +2610,9 @@ function renderSheet(){
       <div class="stack" style="margin-top:8px"><button class="btn pri" data-act="wizdone">Done: show me the plan →</button><button class="btn ghost" data-act="wiz:2">← Back</button></div>`;
   }else if(ui.sheet==='pcard'){
     const p=P(ui.sheetId);
-    const tg=(act,on,lbl,sub,off)=>`<button class="btn pctog" data-act="${act}:${p.id}" aria-pressed="${!!on}"${off?' disabled':''}><span>${lbl}</span><span class="muted small">${sub}</span></button>`,pl=S.started&&played(p.id)>0;
+    const tg=(act,on,lbl,sub,off)=>`<button class="btn pctog" data-act="${act}:${p.id}" aria-pressed="${!!on}"${off?' disabled':''}><span>${lbl}</span><span class="muted small">${sub}</span></button>`,pl=S.started&&p.active;
     h=p?`<h2>#${p.num??'?'} ${esc(p.name)} <span class="tier t${p.tier}">T${p.tier}</span></h2><div class="stack">
-      ${tg('active',p.active,p.active?'✓ Here':'Out',pl?'They’ve played this game. Injured? Use ⋯ on their card on the Live tab':'Out for one game: their minutes go to the others',pl)}
+      ${tg('active',p.active,p.active?'✓ Here':'Out',pl?'The game has started. Injured or had to leave? Use ⋯ on their card on the Live tab':'Out for one game: their minutes go to the others',pl)}
       ${tg('starter',p.starter,(p.starter?'✓ ':'')+'Starter',S.started?'The game has started':'One of the five who start',S.started)}
       ${tg('closer',S.closersIds.includes(p.id),(S.closersIds.includes(p.id)?'✓ ':'')+'Closer','One of the five who finish the game')}
       ${tg('bh',p.bh,(p.bh?'✓ ':'')+'Ball-handler (BH)','The plan keeps at least '+(+S.config.bhFloor||0||'no')+' on court')}
@@ -2697,7 +2697,7 @@ function chgMoveHtml(){
     <div class="grid2" style="margin-top:8px"><input id="chgv" type="text" inputmode="numeric" placeholder="went on at mm:ss" style="min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px"><button class="btn" data-act="chgset">Move</button></div>
     <p class="note">Between ${mmss(L.hi)}${(()=>{const C=chgList(),p=C.length>1?C[C.length-2].c:len();return L.hi>=p-0.5?' ('+(C.length>1?'the change before':'start of '+qLabel(S.period))+')':''})()} and ${mmss(L.lo)}${L.lo<=S.clockSeconds+0.5?' (now)':''}.</p>`}
 /* ---------- debug trace: every engine action + what the app believed afterwards ---------- */
-const APP_VERSION='2.36.0 · 2026-12-07';
+const APP_VERSION='2.36.1 · 2026-12-07';
 let dbgDepth=0;
 function dbgInit(){S.debug={app:APP_VERSION,created:new Date().toISOString(),start:{config:JSON.parse(JSON.stringify(S.config)),roster:JSON.parse(JSON.stringify(S.roster)),closersIds:S.closersIds.slice(),periods:S.periods.slice(),focus:S.match.focus||null,scrim:S.match.scrim||0,owed:JSON.parse(JSON.stringify(seasonOwed()))},ev:[]}}
 const ids2n=a=>(a||[]).map(id=>{const p=P(id);return p?p.num:id});
@@ -2840,7 +2840,7 @@ function act(a,e){
     case 'askdel':ui.sheet='delp';ui.sheetId=id;renderSheet();break;
     case 'rsgo':{const txt=($('#rsText')||{}).value;if(id==='new'){const b=readBackup(txt);if(!b||!Array.isArray(b.roster)||!b.roster.length){toast('That isn’t a backup from this app — copy it again from Stats → Season');break}if(!addTeam('',false)){toast('Finish this game first (full time or New match)');break}}
       const r=restoreBackup(txt,id!=='0');if(!r){toast('That isn’t a backup from this app — copy it again from Stats → Season');break}ui.sheet=null;render();toast('Backup restored · '+r.added+' game'+(r.added===1?'':'s')+' added'+(r.updated?' · '+r.updated+' corrected':'')+(r.squad?' · squad & settings restored':''));break}
-    case 'gdhere':{const p=P(id);if(p&&S.started&&p.active&&played(id)>0){toast('They’ve played this game. Injured? Use ⋯ on their card on the Live tab');break}if(p){setActive(id,!p.active);if(!p.active)p.starter=false;ui.sheet='gameday';render()}break}
+    case 'gdhere':{const p=P(id);if(p&&S.started&&p.active){toast('The game has started. Injured or had to leave? Use ⋯ on their card on the Live tab');break}if(p){setActive(id,!p.active);if(!p.active)p.starter=false;ui.sheet='gameday';render()}break}
     case 'gdnp':{const p=P(id);if(p){setNotPicked(id,!p.np);ui.sheet='gameday';render()}break}
     case 'pg':{const G=pGroups();if(!G||S.started)break;const a=G.g[id],b=3-a,sel=ui.pgSel;
       if(sel&&sel!==id&&G.g[sel]===b){pSnap(G);S.pgrp[id]=b;S.pgrp[sel]=a;ui.pgSel=null}
@@ -2894,7 +2894,7 @@ function act(a,e){
     case 'close':if(ui.sheet==='swap'&&ui.swap&&ui.swap.back){ui.sheet=ui.swap.back;ui.swap=null;render();break}
       ui.sheet=null;ui.hotConfirm=null;ui.swap=null;ui.draft=null;ui.pb=null;ui.pgSel=null;render();break;
     case 'scrim':if(e.target.classList.contains('scrim')){ui.sheet=null;ui.hotConfirm=null;render()}break;
-    case 'active':if(ui.sheet!=='pcard')ui.sheet=null;setActive(id,!P(id).active);break;
+    case 'active':if(ui.sheet==='pcard'){if(S.started&&P(id).active){toast('The game has started. Injured or had to leave? Use ⋯ on their card on the Live tab');break}}else ui.sheet=null;setActive(id,!P(id).active);break;
     case 'starter':{if(S.started){toast('The game has started: starters are set');break}const p=P(id);p.starter=!p.starter;{const G=pGroups();if(G&&p.starter&&!S.started&&G.g[id]!==1){pSnap(G);S.pgrp[id]=1}}if(!S.started)replan();save();render();break}
     case 'closer':{const i=S.closersIds.indexOf(id);if(i>=0)S.closersIds.splice(i,1);else{if(S.closersIds.length>=5){toast('Five closers already — remove one first');break}S.closersIds.push(id)}replan();save();render();break}
     case 'cfg':{let val=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;
