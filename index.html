@@ -245,7 +245,7 @@ table.pmu th,table.pmu td{padding:6px 5px;font-size:13px}
   header{min-height:53px}
   .dock{padding-block:6px}
   .lv{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 16px;align-items:start}
-  .lvl{display:flex;flex-direction:column}.lvl>.clock{order:-3;margin-top:8px}.lvl>.scorebar{order:-2}.lvl>.cloaux{order:-1;margin-bottom:4px}   /* the clock first, then the score */
+  .lvl{display:flex;flex-direction:column}.lvl>.clock{order:-3;margin-top:8px}.lvl>.scorebar,.lvl>.scorep{order:-2}.lvl>.cloaux{order:-1;margin-bottom:4px}   /* the clock first, then the score */
   .lv .plannext:first-child,.lvr>.banner:first-child{margin-top:12px}.cloaux .btn{min-height:40px;padding:4px 8px;font-size:13px}
   .lvr .cols{display:block}.lvr .cols .col>h3:first-child{margin-top:10px}
   .clock{padding:6px 10px 8px}.clock .digits{font-size:clamp(56px,13vh,84px)}
@@ -275,6 +275,15 @@ td select,.field select,.field input{background:var(--bg);border:1px solid var(-
 .tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .tog.c[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 td.pn{width:100%;min-width:0}
+.scorep{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.sph,.gsech{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-family:var(--display);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.scorep .gsl{all:unset;cursor:pointer;display:flex;flex-direction:column;min-width:0;font-weight:700;font-size:12px;line-height:1.1}.scorep .gsl b{font-size:26px}.scorep .gsl span{text-transform:uppercase;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scorep .gsrow{grid-template-columns:minmax(60px,1fr) 44px repeat(3,minmax(44px,58px))}
+.spx{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:2px}.spx .tobtn{min-height:48px;padding:4px 8px;min-width:0}
+.gsec{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px;display:flex;flex-direction:column;gap:8px}
+.gfl5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.gtheir{min-height:46px;border-style:dashed;font-weight:800}
+.gbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gbar .btn{min-height:46px;display:flex;flex-direction:column;justify-content:center;font-weight:700;font-size:14px;padding:2px 4px;line-height:1.15;background:none}.gbar .btn span{font-size:11px;font-weight:600;color:var(--muted)}
 .picimg{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin:6px 0;background:#fff}
 .welcome{background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;margin:6px 0}.welcome .pbtns{margin-top:8px}
 .advbtn{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;grid-template-areas:"t c" "s c";gap:2px 10px;width:100%;padding:12px 14px;cursor:pointer;min-height:56px;background:var(--panel);border:1px dashed var(--line);border-radius:14px;margin:10px 0}.advbtn .st{grid-area:t;font-family:var(--display);font-size:18px;letter-spacing:.04em;text-transform:uppercase}.advbtn .small{grid-area:s}.advbtn .chev{grid-area:c;align-self:center}
@@ -2041,14 +2050,15 @@ function viewGlance(){
     ${(()=>{const r=S.started&&!S.finished?runAgainst():null;return r?`<div class="gwarn">${esc(oppName())} on a ${r.pts}–0 run (${r.n} straight). Timeout at the next dead ball? <button class="btn sm" data-act="to:us" ${toLeft('us')>0?'':'disabled'}>⏱ Call timeout (${toLeft('us')} left)</button></div>`:''})()}
     ${fd?`<div class="gwarn">${esc(shortName(P(fd.id)))} is on 4 fouls${fd.rep?` — <button class="btn sm" data-act="fdsub:${fd.id}:${fd.rep}">Sub ${esc(shortName(P(fd.rep)))} in</button>`:''}</div>`:''}
     ${next}
-    ${S.started&&!S.finished?`<div class="gpanel">
+    ${S.started&&!S.finished?`<div class="gpanel"><div class="gsec"><div class="gsech"><span>Score</span>${S.score.ev.length?`<span class="small">${qRows().filter(r=>!r.fix).map(r=>r.l+' '+r.us+'–'+r.them).join(' · ')}</span>`:''}</div>
       <div class="gsrow"><span class="gsl"><span>${esc(tn())}</span><b>${S.score.us}</b></span><button class="btn gm" data-act="scm:us" ${S.score.us?'':'disabled'} aria-label="${esc(tn())} minus 1">−1</button><button class="btn" data-act="gsc:us:1">+1</button><button class="btn" data-act="gsc:us:2">+2</button><button class="btn" data-act="gsc:us:3">+3</button></div>
       <div class="gsrow"><span class="gsl"><span>${esc(oppName())}</span><b>${S.score.them}</b></span><button class="btn gm" data-act="scm:them" ${S.score.them?'':'disabled'} aria-label="${esc(oppName())} minus 1">−1</button><button class="btn" data-act="gsc:them:1">+1</button><button class="btn" data-act="gsc:them:2">+2</button><button class="btn" data-act="gsc:them:3">+3</button></div>
-      ${S.score.ev.length?`<div class="gqt muted small">${qRows().filter(r=>!r.fix).map(r=>r.l+' '+r.us+'–'+r.them).join(' · ')}</div>`:''}
-      ${scorerStrip()}
+      ${scorerStrip()}</div>
       ${(()=>{const c=captOf();return c&&availList().includes(c)&&!S.onCourtIds.includes(c.id)?`<div class="muted small">Captain ${esc(shortName(c))} is on the bench: name a floor captain.</div>`:''})()}
-      <div class="gfl"><span class="muted small">Foul on</span>${S.onCourtIds.map(id=>{const f=st(id).fouls;return `<button class="btn gf ${f>=4?'bad':f>=3?'warn':''}" data-act="foul:${id}" data-lp="foulm:${id}"><b>#${P(id).num??'?'}</b><em>${esc(String(P(id).name).split(/\s+/).slice(-1)[0])}</em><span>F${f}</span></button>`}).join('')}<button class="btn gf" data-act="tft:1" data-lp="tfm:1" aria-label="${esc(oppName())} foul, hold to take one off">Their foul<span>TF ${tfThem()}</span></button></div>
-      <div class="gtools"><button class="btn" data-act="sheet:to">⏱ Timeout<span>${scrim()?'no limit':toLeft('us')+' left'}</span></button><button class="btn" data-act="resync">⚙ Resync<span>clock</span></button><button class="btn" data-act="break">⏩ Break<span>end ${perWord()}</span></button></div>
+      <div class="gsec"><div class="gsech"><span>Fouls · tap the player</span><span class="small ${tfUs()>=5?'trk way':tfUs()===4?'trk short':''}">Team ${tfUs()} · ${esc(oppName())} ${tfThem()}</span></div>
+      <div class="gfl5">${S.onCourtIds.map(id=>{const f=st(id).fouls;return `<button class="btn gf ${f>=4?'bad':f>=3?'warn':''}" data-act="foul:${id}" data-lp="foulm:${id}"><b>#${P(id).num??'?'}</b><em>${esc(String(P(id).name).split(/\s+/).slice(-1)[0])}</em><span>F${f}</span></button>`}).join('')}</div>
+      <button class="btn gtheir" data-act="tft:1" data-lp="tfm:1" aria-label="${esc(oppName())} foul, hold to take one off">+ ${esc(oppName())} foul <span class="muted small">· hold to take one off</span></button></div>
+      <div class="gbar"><button class="btn" data-act="sheet:to">⏱ Timeout<span>${scrim()?'no limit':toLeft('us')+' left'}</span></button><button class="btn" data-act="break">⏩ Break<span>end ${perWord()}</span></button><button class="btn" data-act="resync">⚙ Resync<span>clock</span></button></div>
       <button class="btn gundo" data-act="undo" ${S.undo.length?'':'disabled'}>↩ Undo${S.undo.length?' '+esc(undoLabel()):''}</button></div>`:''}
     ${S.started&&!S.finished?'':'<button class="btn ghost gexit" data-act="glance:0">Back to the full screen</button>'}</div>`;
 }
@@ -2113,12 +2123,16 @@ function viewLive(){
     <button class="sb" data-act="sheet:score" aria-label="Score"><span class="tm">${esc(tn())}</span><b>${S.score.us}</b><span class="dash">–</span><b>${S.score.them}</b><span class="tm">${esc(oppName())}</span></button>
     ${S.started?`<button class="btn tobtn" data-act="tft:1" data-lp="tfm:1" ${S.started&&!S.finished?'':'disabled'} aria-label="${esc(oppName())} foul, hold to take one off">Their foul <span class="muted small">TF ${tfThem()} · hold −1</span></button>
     <button class="btn tobtn" data-act="sheet:to" ${S.started&&!S.finished?'':'disabled'}>⏱ Timeout <span class="muted small">${scrim()?'no limit':tl+' left'}${l2!=null?' · '+Math.min(tl,l2)+' in last 2:00':''}</span></button>`:''}</div>`;
-  return '<div class="lv"><div class="lvl">'+hdr+scoreBar+scorerStrip()+`
+  const urgent=/plannext st-(ready|now|overdue|table)/.test(planBox);   // a change is due: it goes above the score so it's never pushed down the screen
+  const live=S.started&&!S.finished,srow=(side,nm,pts)=>`<div class="gsrow"><button class="gsl" data-act="sheet:score" aria-label="Score sheet"><span>${esc(nm)}</span><b>${pts}</b></button><button class="btn gm" data-act="scm:${side}" ${pts?'':'disabled'} aria-label="${esc(nm)} minus 1">−1</button><button class="btn" data-act="gsc:${side}:1">+1</button><button class="btn" data-act="gsc:${side}:2">+2</button><button class="btn" data-act="gsc:${side}:3">+3</button></div>`;
+  const scorePanel=live?`<div class="scorep"><div class="sph"><span>Score</span>${S.score.ev.length?`<span class="muted small">${qRows().filter(r=>!r.fix).map(r=>r.l+' '+r.us+'–'+r.them).join(' · ')}</span>`:''}</div>${srow('us',tn(),S.score.us)}${srow('them',oppName(),S.score.them)}
+    <div class="spx"><button class="btn tobtn" data-act="tft:1" data-lp="tfm:1" aria-label="${esc(oppName())} foul, hold to take one off">Their foul <span class="muted small">TF ${tfThem()} · hold −1</span></button><button class="btn tobtn" data-act="sheet:to">⏱ Timeout <span class="muted small">${scrim()?'no limit':tl+' left'}${l2!=null?' · '+Math.min(tl,l2)+' in last 2:00':''}</span></button><button class="btn tobtn" data-act="sheet:score">More <span class="muted small">fix · scorer</span></button></div></div>`:'';
+  return '<div class="lv"><div class="lvl">'+hdr+(live?'':scoreBar+scorerStrip())+`
   ${ui.nudge===S.period&&!S.clockRunning&&!S.finished&&S.clockSeconds>=len()-0.5?`<div class="banner pause">⏱ The clock hasn't started this ${S.started?perWord():'game'}, but you're logging scores or fouls. Start it now, then Resync to the table clock. <button class="btn sm" data-act="clock">▶ Start clock</button> <button class="btn sm ghost" data-act="resync">Resync</button></div>`:''}
   ${run?`<div class="banner bad">${esc(oppName())} on a ${run.pts}–0 run (${run.n} straight scores). Timeout at the next dead ball? <button class="btn sm" data-act="to:us" ${tl>0?'':'disabled'}>Call timeout</button></div>`:''}
   <button class="clock ${running?'run':'stop'}" data-act="clock" data-lp="resync" aria-label="Game clock">
     <div class="digits">${mmss(S.clockSeconds)}</div><div class="state">${stateTxt}</div></button>
-  <div class="cloaux">${S.started?'<button class="btn ghost" data-act="resync">⚙ Resync to table clock</button>':''}<button class="btn ghost" data-act="glance:1">👁 Glance mode</button></div></div><div class="lvr">
+  <div class="cloaux">${S.started?'<button class="btn ghost" data-act="resync">⚙ Resync to table clock</button>':''}<button class="btn ghost" data-act="glance:1">👁 Glance mode</button></div>${live&&!urgent?scorePanel+scorerStrip():''}</div><div class="lvr">
   ${S.finished?`<div class="banner lock ftp"><div><b>Full time.</b> Send the minutes to the parents, then start a new match when you’re ready.${S.match.practice?` <span class="muted">${scrim()?'Scrimmage':'Practice'}: not saved to the season.</span>`:''}</div>
     <div class="pbtns"><button class="btn pri" data-act="copy:wa">Copy WhatsApp summary</button><button class="btn" data-act="sharepic">📷 Share picture</button>${overNow()&&S.score.ev.length?`<button class="btn" data-act="ftcheck">✓ Full-time check${ftBaskets().length?' · '+ftBaskets().length+' with no scorer':''}</button>`:''}<button class="btn" data-act="tab:logs">Stats &amp; season</button><button class="btn" data-act="askreset">New match</button></div>
     <textarea id="wa" readonly hidden>${esc(waText(false))}</textarea></div>`:''}
@@ -2130,7 +2144,7 @@ function viewLive(){
   ${lock?'<div class="banner lock">🔒 CLOSERS — routine subs are off. The app only prompts to get your closers on, or to cover a foul-out or injury.</div>':''}
   ${on.length<5&&S.started&&!S.finished&&bench.length?`<div class="banner bad">Only ${on.length} on court: use Quick swap for the suggested player, or tap IN on anyone on the bench${lock?' (the closers lock never stops you bringing someone on)':''}</div>`:''}
   ${!S.started?'<div class="note">Pre-game: OUT/IN here edits the starting five. Tap the clock to tip off. <button class="btn sm" data-act="sheet:gameday">⚡ Game-day setup</button></div>':''}
-  ${planBox}
+  ${planBox}${live&&urgent?scorePanel+scorerStrip():''}
   <div class="cols"><div class="col"><h3>On court (${on.length}) <span class="hint">Tap F to add a foul · hold F to take one off</span></h3><div class="list">${dueRankOrder(on,[...ctx.due.map(P),...dueRank.filter(p=>!ctx.due.includes(p.id))]).map(p=>card(p,T,true,ctx)).join('')}</div></div>
   <div class="col"><h3>Bench — next on first</h3><div class="list">${[...ctx.next.map(P).filter(p=>bench.includes(p)),...nextRank.filter(p=>!ctx.next.includes(p.id))].map(p=>card(p,T,false,ctx)).join('')||'<div class="muted">Nobody available</div>'}</div></div></div>
   ${S.started?`<div class="barkey muted small"><span><i style="background:var(--go)"></i>on track</span><span><i style="background:var(--warn)"></i>1–2½ min short</span><span><i style="background:var(--bad)"></i>more than 2½ short</span><span><i style="background:var(--cold)"></i>over</span><span>· colour = where the plan finishes them vs target · white line = where they should be now</span></div>`:''}
@@ -2254,7 +2268,7 @@ function viewSetup(){
   const T=targets(),c=S.config,CU=catchUp();
   const nStart=S.roster.filter(p=>p.starter&&p.active).length,nClose=S.closersIds.filter(id=>P(id)&&P(id).active).length;
   const rows=S.roster.slice().sort((a,b)=>a.tier-b.tier||a.num-b.num).map(p=>`<tr>
-    <td><input type="number" id="num-${p.id}" data-chg="num:${p.id}" value="${p.num??''}" placeholder="?" style="width:52px${p.num==null?';border-color:var(--warn)':''}" inputmode="numeric" aria-label="Shirt number${p.num==null?' (needed)':''}"></td>
+    <td><input type="number" id="num-${p.id}" data-chg="num:${p.id}" value="${p.num??''}" placeholder="?" ${S.started&&played(p.id)>0&&p.num!=null?'disabled title="They’ve played this game: change the number after it"':''} style="width:52px${p.num==null?';border-color:var(--warn)':''}" inputmode="numeric" aria-label="Shirt number${p.num==null?' (needed)':''}"></td>
     <td class="pn"><input type="text" id="nm-${p.id}" data-chg="name:${p.id}" value="${esc(p.name)}" class="pname"><button class="ptags" data-act="pcard:${p.id}" aria-label="#${p.num??'?'} ${esc(p.name)}: starter, closer, position and more">${!p.active?'<b class="trk way">Out</b>':''}${pTags(p).map(t=>`<span>${t}</span>`).join('')}<span class="muted">${p.active&&!st(p.id).fouledOut?m1(T[p.id]||0)+'m'+(CU.give[p.id]?` <span class="trk short">+${m1(CU.give[p.id])} catch-up</span>`:CU.take[p.id]?` −${m1(CU.take[p.id])}`:''):''}</span><span class="pmore">more ›</span></button></td>
     <td><select id="tier-${p.id}" data-chg="tier:${p.id}">${[1,2,3,4].map(t=>`<option value="${t}" ${p.tier===t?'selected':''}>T${t}</option>`).join('')}</select></td></tr>`).join('');
   const cw=coreWarn(),onoff=v=>v?'on':'off',anyN=v=>v?String(v):'any';
@@ -2561,8 +2575,8 @@ function renderSheet(){
     <p class="small" style="margin:10px 0 4px"><b>Who's here?</b> Tap to mark in or out · <b>S</b> = starter <span class="chip ${nS===5?'go':'warn'}">Starters ${nS}/5</span> <span class="chip ${over?'warn':'acc'}">${mx&&S.roster.length>mx?`${nA} of ${S.roster.length} picked${over?' · limit '+mx:''}`:nA+' here'}</span></p>
     ${noNum().length?`<p class="note" style="color:var(--warn)">⚠ ${esc(noNum().map(p=>p.name).join(', '))} need${noNum().length===1?'s':''} a shirt number before tip-off (Setup → Squad &amp; tiers).</p>`:''}
     ${over?`<p class="note">Only ${mx} can play (Setup → Squad). Mark ${nA-mx} as not picked. “Sat out” counts this season’s games each player wasn’t picked.</p>`:''}
-    <div class="gdl">${rows.map(p=>`<div class="gdr ${p.active?'':'off'}"><button class="btn gdh" data-act="gdhere:${p.id}" aria-pressed="${p.active}">${p.active?'✓':'✕'} <b>#${p.num??'?'}</b> <s>${esc(p.name)}</s> <span class="tier t${p.tier}">T${p.tier}</span>${so[p.num]?`<span class="muted small gso">sat out ${so[p.num]}</span>`:''}</button>${p.active||S.started?`<button class="tog c" data-act="gdstart:${p.id}" aria-pressed="${!!p.starter&&p.active}" ${p.active?'':'disabled'}>S</button>`:`<button class="tog c gdwhy" data-act="gdnp:${p.id}" aria-label="${p.np?'Not picked, tap for not here':'Not here, tap for not picked'}">${p.np?'Not<br>picked':'Not<br>here'}</button>`}</div>`).join('')}</div>
-    ${S.started?'<p class="note">The game has started: marking someone out now counts as an injury (their minutes so far are kept).</p>':''}
+    <div class="gdl">${rows.map(p=>`<div class="gdr ${p.active?'':'off'}"><button class="btn gdh" data-act="gdhere:${p.id}" aria-pressed="${p.active}"${S.started&&p.active&&played(p.id)>0?' disabled':''}>${p.active?'✓':'✕'} <b>#${p.num??'?'}</b> <s>${esc(p.name)}</s> <span class="tier t${p.tier}">T${p.tier}</span>${so[p.num]?`<span class="muted small gso">sat out ${so[p.num]}</span>`:''}</button>${p.active||S.started?`<button class="tog c" data-act="gdstart:${p.id}" aria-pressed="${!!p.starter&&p.active}" ${p.active&&!S.started?'':'disabled'}>S</button>`:`<button class="tog c gdwhy" data-act="gdnp:${p.id}" aria-label="${p.np?'Not picked, tap for not here':'Not here, tap for not picked'}">${p.np?'Not<br>picked':'Not<br>here'}</button>`}</div>`).join('')}</div>
+    ${S.started?'<p class="note">The game has started, so starters are set, and anyone who has played stays in. A late arrival can still be marked in. For an injury, use ⋯ on the player’s card on the Live tab (their minutes so far are kept).</p>':''}
     <div class="field" style="margin-top:10px"><label for="captsel">Captain</label><select id="captsel" data-chg="capt"><option value="">None</option>${S.roster.slice().sort((a,b)=>(a.num??999)-(b.num??999)).map(p=>`<option value="${p.id}" ${p.capt?'selected':''}>#${p.num??'?'} ${esc(p.name)}</option>`).join('')}</select><span class="muted small">Shown as (Capt.) on the rotation sheet, the rotation card and the summary. The glance screen says when they’re on the bench, so you can name a floor captain.</span></div>
     ${scrimHtml()}
     ${scrim()?'':focusHtml()}
@@ -2596,10 +2610,10 @@ function renderSheet(){
       <div class="stack" style="margin-top:8px"><button class="btn pri" data-act="wizdone">Done: show me the plan →</button><button class="btn ghost" data-act="wiz:2">← Back</button></div>`;
   }else if(ui.sheet==='pcard'){
     const p=P(ui.sheetId);
-    const tg=(act,on,lbl,sub)=>`<button class="btn pctog" data-act="${act}:${p.id}" aria-pressed="${!!on}"><span>${lbl}</span><span class="muted small">${sub}</span></button>`;
+    const tg=(act,on,lbl,sub,off)=>`<button class="btn pctog" data-act="${act}:${p.id}" aria-pressed="${!!on}"${off?' disabled':''}><span>${lbl}</span><span class="muted small">${sub}</span></button>`,pl=S.started&&played(p.id)>0;
     h=p?`<h2>#${p.num??'?'} ${esc(p.name)} <span class="tier t${p.tier}">T${p.tier}</span></h2><div class="stack">
-      ${tg('active',p.active,p.active?'✓ Here':'Out','Out for one game: their minutes go to the others')}
-      ${tg('starter',p.starter,(p.starter?'✓ ':'')+'Starter','One of the five who start')}
+      ${tg('active',p.active,p.active?'✓ Here':'Out',pl?'They’ve played this game. Injured? Use ⋯ on their card on the Live tab':'Out for one game: their minutes go to the others',pl)}
+      ${tg('starter',p.starter,(p.starter?'✓ ':'')+'Starter',S.started?'The game has started':'One of the five who start',S.started)}
       ${tg('closer',S.closersIds.includes(p.id),(S.closersIds.includes(p.id)?'✓ ':'')+'Closer','One of the five who finish the game')}
       ${tg('bh',p.bh,(p.bh?'✓ ':'')+'Ball-handler (BH)','The plan keeps at least '+(+S.config.bhFloor||0||'no')+' on court')}
       <div class="field"><label>Position</label><div class="seg">${POS.map(v=>`<button data-act="posset:${p.id}:${v||'-'}" aria-pressed="${(p.pos||'')===v}">${({'':'Not set',G:'Guard',F:'Forward',GF:'G/F'})[v]}</button>`).join('')}</div><span class="muted small">${+S.config.fwdFloor?'The plan keeps at least '+S.config.fwdFloor+' forwards (F or G/F) on court.':'Only used if you set a forwards minimum (Who’s on court).'}</span></div>
@@ -2683,7 +2697,7 @@ function chgMoveHtml(){
     <div class="grid2" style="margin-top:8px"><input id="chgv" type="text" inputmode="numeric" placeholder="went on at mm:ss" style="min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px"><button class="btn" data-act="chgset">Move</button></div>
     <p class="note">Between ${mmss(L.hi)}${(()=>{const C=chgList(),p=C.length>1?C[C.length-2].c:len();return L.hi>=p-0.5?' ('+(C.length>1?'the change before':'start of '+qLabel(S.period))+')':''})()} and ${mmss(L.lo)}${L.lo<=S.clockSeconds+0.5?' (now)':''}.</p>`}
 /* ---------- debug trace: every engine action + what the app believed afterwards ---------- */
-const APP_VERSION='2.35.1 · 2026-12-06';
+const APP_VERSION='2.36.0 · 2026-12-07';
 let dbgDepth=0;
 function dbgInit(){S.debug={app:APP_VERSION,created:new Date().toISOString(),start:{config:JSON.parse(JSON.stringify(S.config)),roster:JSON.parse(JSON.stringify(S.roster)),closersIds:S.closersIds.slice(),periods:S.periods.slice(),focus:S.match.focus||null,scrim:S.match.scrim||0,owed:JSON.parse(JSON.stringify(seasonOwed()))},ev:[]}}
 const ids2n=a=>(a||[]).map(id=>{const p=P(id);return p?p.num:id});
@@ -2826,7 +2840,7 @@ function act(a,e){
     case 'askdel':ui.sheet='delp';ui.sheetId=id;renderSheet();break;
     case 'rsgo':{const txt=($('#rsText')||{}).value;if(id==='new'){const b=readBackup(txt);if(!b||!Array.isArray(b.roster)||!b.roster.length){toast('That isn’t a backup from this app — copy it again from Stats → Season');break}if(!addTeam('',false)){toast('Finish this game first (full time or New match)');break}}
       const r=restoreBackup(txt,id!=='0');if(!r){toast('That isn’t a backup from this app — copy it again from Stats → Season');break}ui.sheet=null;render();toast('Backup restored · '+r.added+' game'+(r.added===1?'':'s')+' added'+(r.updated?' · '+r.updated+' corrected':'')+(r.squad?' · squad & settings restored':''));break}
-    case 'gdhere':{const p=P(id);if(p){setActive(id,!p.active);if(!p.active)p.starter=false;ui.sheet='gameday';render()}break}
+    case 'gdhere':{const p=P(id);if(p&&S.started&&p.active&&played(id)>0){toast('They’ve played this game. Injured? Use ⋯ on their card on the Live tab');break}if(p){setActive(id,!p.active);if(!p.active)p.starter=false;ui.sheet='gameday';render()}break}
     case 'gdnp':{const p=P(id);if(p){setNotPicked(id,!p.np);ui.sheet='gameday';render()}break}
     case 'pg':{const G=pGroups();if(!G||S.started)break;const a=G.g[id],b=3-a,sel=ui.pgSel;
       if(sel&&sel!==id&&G.g[sel]===b){pSnap(G);S.pgrp[id]=b;S.pgrp[sel]=a;ui.pgSel=null}
@@ -2838,7 +2852,7 @@ function act(a,e){
     case 'pgreset':S.pgrp={};ui.pgSel=null;replan();save();ui.sheet='gameday';render();break;
     case 'pbgo':{const x=ui.pb;ui.pb=null;ui.sheet=null;if(!x){render();break}log(clockLabel()+' — PASSERELLE: '+tag(x.in)+' brought on although the rule doesn’t allow it','rp');
       if(x.out&&S.onCourtIds.includes(x.out))doSub(x.out,x.in);else if(S.onCourtIds.length<5)doSub(null,x.in);else render();break}
-    case 'gdstart':{const p=P(id);if(p){p.starter=!p.starter;{const G=pGroups();if(G&&p.starter&&!S.started&&G.g[id]!==1){pSnap(G);S.pgrp[id]=1}}if(!S.started)replan();save();render()}break}
+    case 'gdstart':{if(S.started){toast('The game has started: starters are set');break}const p=P(id);if(p){p.starter=!p.starter;{const G=pGroups();if(G&&p.starter&&!S.started&&G.g[id]!==1){pSnap(G);S.pgrp[id]=1}}if(!S.started)replan();save();render()}break}
     case 'print':openPrint();break;
     case 'printclose':closePrint();break;
     case 'printgo':try{window.print()}catch(e){toast('Printing is blocked here — use the installed app, or take a screenshot')}break;
@@ -2881,7 +2895,7 @@ function act(a,e){
       ui.sheet=null;ui.hotConfirm=null;ui.swap=null;ui.draft=null;ui.pb=null;ui.pgSel=null;render();break;
     case 'scrim':if(e.target.classList.contains('scrim')){ui.sheet=null;ui.hotConfirm=null;render()}break;
     case 'active':if(ui.sheet!=='pcard')ui.sheet=null;setActive(id,!P(id).active);break;
-    case 'starter':{const p=P(id);p.starter=!p.starter;{const G=pGroups();if(G&&p.starter&&!S.started&&G.g[id]!==1){pSnap(G);S.pgrp[id]=1}}if(!S.started)replan();save();render();break}
+    case 'starter':{if(S.started){toast('The game has started: starters are set');break}const p=P(id);p.starter=!p.starter;{const G=pGroups();if(G&&p.starter&&!S.started&&G.g[id]!==1){pSnap(G);S.pgrp[id]=1}}if(!S.started)replan();save();render();break}
     case 'closer':{const i=S.closersIds.indexOf(id);if(i>=0)S.closersIds.splice(i,1);else{if(S.closersIds.length>=5){toast('Five closers already — remove one first');break}S.closersIds.push(id)}replan();save();render();break}
     case 'cfg':{let val=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;
       if(id==='quarterMins'){
@@ -2941,6 +2955,7 @@ document.addEventListener('change',e=>{
   else if(k==='capt'){S.roster.forEach(p=>{p.capt=p.id===v});render()}   // one captain per team
   else if(k==='cfgtxt'&&(id==='teamName'||id==='teamFull'))S.config[id]=v.slice(0,40);
   else if(k==='name')P(id).name=v.trim()||P(id).name;
+  else if(k==='num'&&S.started&&played(id)>0&&P(id).num!=null){e.target.value=P(id).num;toast('They’ve played this game: change the number after it')}
   else if(k==='num'){const r=setNum(id,v);if(r){e.target.value=P(id).num??'';toast(r,0,0,5000)}else render()}
   else if(k==='tier'){P(id).tier=+v;if(S.started)log(clockLabel()+' — RE-PLAN: '+tag(id)+' moved to T'+v,'rp');replan()}
   dbg('setup:'+k,[id,v]);save();if(k==='tier')render();
