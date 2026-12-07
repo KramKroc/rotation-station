@@ -1,6 +1,6 @@
-// Rotation Station service worker — 2.39.1 · 2026-12-07
-const CACHE = 'rotation-2.39.1-2026-12-07';
-const CORE = ["./","./index.html","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png","./guide.html","./shots/glance.png","./shots/live.png","./shots/logs.png","./shots/plan.png","./shots/setup.png","./shots/share.png"];
+// Rotation Station service worker — 2.40.0 · 2026-12-07
+const CACHE = 'rotation-2.40.0-2026-12-07';
+const CORE = ["./","./index.html","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png","./guide.html","./shots/glance.png","./shots/live.png","./shots/logs.png","./shots/plan.png","./shots/setup.png","./shots/share.png","./shots/tour-pic.png","./shots/tour-round.png","./shots/tour-teams.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

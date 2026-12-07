@@ -1982,10 +1982,7 @@ function drawPic(d){
 async function sharePic(){
   const c=drawPic(picData());if(!c){toast('This browser can’t make pictures: use Copy for WhatsApp instead');return}
   const name='minutes-'+String(S.match.date||'game').replace(/\//g,'-')+'.png';dbg('sharePic',[]);
-  try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=blob&&new File([blob],name,{type:'image/png'});
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:tfull()+' minutes'});return}}
-  catch(e){if(e&&e.name==='AbortError')return}   // they closed the share menu
-  ui.picUrl=c.toDataURL('image/png');ui.picName=name;ui.sheet='pic';renderSheet();
+  return shareCanvas(c,name,tfull()+' minutes','Full-time minutes and score');
 }
 function csvText(){
   const per=S.periods.map((_,i)=>i<NREG()?(scrim()?'H':'P')+(i+1):'OT'+(i-NREG()+1));
@@ -2186,7 +2183,7 @@ function tourRunView(){const t=tour(),c=t.cfg,simple=!!+c.simple;
     return `<h2>🏆 ${esc(tTeam(w))} win!</h2><div class="gsec"><div class="tth">${tdot(w)}<b>${esc(tTeam(w))}</b></div><span>${t.teams[w].ids.concat(t.teams[w].subs).map(tName).join(', ')}</span></div>
     <h3>Final placings</h3><p class="muted small" style="margin-top:-4px">Tap a team to see its players.</p><ol class="tplace">${pl.map(i=>`<li><details><summary>${tdot(i)}<b>${esc(tTeam(i))}</b> <span class="muted small">${t.teams[i].ids.length+t.teams[i].subs.length} players</span></summary><ul class="tmem">${t.teams[i].ids.map(id=>`<li>${tName(id)}</li>`).join('')}${t.teams[i].subs.map(id=>`<li>${tName(id)} <span class="muted small">sub</span></li>`).join('')}</ul></details></li>`).join('')}</ol>${tourTableHtml()}<h3>Results</h3>${tourSchedHtml()}
     <textarea id="tourwa" readonly hidden>${esc(tourText())}</textarea>
-    <div class="pbtns" style="margin-top:8px"><button class="btn pri" data-act="copy:tourwa">Copy for WhatsApp</button><button class="btn" data-act="tagain">Again, same teams</button><button class="btn" data-act="tnew">New teams</button>${t.cur?`<button class="btn ghost" data-act="tback">↩ Reopen the last round</button>`:''}<button class="btn ghost" data-act="practice:0">Back to a normal game</button></div>`}
+    <div class="pbtns" style="margin-top:8px"><button class="btn pri" data-act="copy:tourwa">Copy for WhatsApp</button><button class="btn" data-act="tpic">📷 Share picture</button><button class="btn" data-act="tagain">Again, same teams</button><button class="btn" data-act="tnew">New teams</button>${t.cur?`<button class="btn ghost" data-act="tback">↩ Reopen the last round</button>`:''}<button class="btn ghost" data-act="practice:0">Back to a normal game</button></div>`}
   const G=t.games.map((g,i)=>({...g,i})).filter(g=>g.r===t.cur).sort((a,b)=>a.court-b.court),tc=G.some(g=>g.court===t.tc)?t.tc:G[0].court;
   const playing=new Set(G.flatMap(g=>[g.a,g.b])),rest=t.teams.map((_,i)=>i).filter(i=>!playing.has(i)),left=t.clk.left,run=t.clk.run;
   const fin=G.every(g=>g.st!=='rr')?(G.length>1?(G.every(g=>/^sf/.test(g.st))?'Semi-finals':'Finals'):stageName(G[0].st)):'';
@@ -2199,6 +2196,54 @@ function tourRunView(){const t=tour(),c=t.cfg,simple=!!+c.simple;
   ${t.cur?`<button class="btn ghost" data-act="tback" style="width:100%;margin-top:6px">↩ Back to round ${t.cur}</button>`:''}
   ${tourTableHtml()}<h3>Schedule</h3>${tourSchedHtml()}
   <details class="sec"><summary class="st" style="padding:10px 12px">Teams</summary><div style="padding:0 10px 10px">${tourTeamsHtml(false)}</div></details>`}
+// the tournament picture: winners, placings with players, knockout and round-robin results, the table. No tiers.
+function tourPicData(){const t=tour();if(!t||!t.teams||!t.games)return null;const c=t.cfg||tcfg(),pl=tPlaces(),done=t.games.filter(g=>g.done);
+  const tm=i=>({name:tTeam(i),col:tCol(i)[1]}),gm=g=>({a:tm(g.a),b:tm(g.b),sa:g.sa,sb:g.sb});
+  const KO=['final','3rd','sf1','sf2'];
+  return {team:tfull(),date:S.match.date,title:c.size+'v'+c.size+' mini tournament',info:t.teams.length+' teams · '+halfMin(t.g)+' min games'+(t.ended?'':' · in progress'),ended:!!t.ended,
+    places:pl.map((i,k)=>({n:k+1,...tm(i),players:t.teams[i].ids.concat(t.teams[i].subs).map(id=>tNameTxt(id))})),
+    ko:KO.flatMap(st=>done.filter(g=>g.st===st).map(g=>({label:({final:'Final','3rd':'3rd place',sf1:'Semi-final 1',sf2:'Semi-final 2'})[st],...gm(g)}))),
+    rr:[...Array(t.R).keys()].map(r=>({r:r+1,games:done.filter(g=>g.r===r&&g.st==='rr').map(gm)})).filter(x=>x.games.length),
+    table:tourTable().filter(r=>r.p).map(r=>({...tm(r.i),p:r.p,w:r.w,d:r.d,l:r.l,diff:r.pf-r.pa})),app:'Rotation Station '+APP_VERSION.split(' ')[0]}}
+function drawTourPic(d){
+  let c;try{c=document.createElement('canvas')}catch(e){return null}if(!c||!c.getContext)return null;
+  const W=1080,P=48,F='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',g0=c.getContext('2d');if(!g0)return null;
+  const fit=(g,t,w,font)=>{g.font=font;if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
+  const wrap=(g,words,w,font,max)=>{g.font=font;const L=[];let cur='';words.forEach((x,i)=>{const s=cur?cur+', '+x:x;if(g.measureText(s+(i<words.length-1?',':'')).width<=w||!cur)cur=s;else{L.push(cur+',');cur=x}});if(cur)L.push(cur);
+    if(L.length>max){L.length=max;L[max-1]=fit(g,L[max-1]+' …',w,font)}return L};
+  // measure first, then draw at that height
+  const plLines=d.places.map(p=>wrap(g0,p.players,W-2*P-120,'500 26px '+F,3));
+  const head=230,H=head+52+sum(plLines.map(l=>64+l.length*34))+(d.ko.length?78+d.ko.length*62:0)+(d.rr.length?78+sum(d.rr.map(r=>r.games.length*44+14)):0)+(d.table.length?92+58+d.table.length*54:0)+110;   // matches the steps below
+  c.width=W;c.height=H;const g=c.getContext('2d');
+  const txt=(t,x,y,font,col,al)=>{g.font=font;g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y)};
+  const dot=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill();g.lineWidth=2;g.strokeStyle='#94a3b8';g.stroke()};
+  const h2=(t,y)=>{txt(t.toUpperCase(),P,y,'800 26px '+F,'#f97316');return y+22};
+  g.fillStyle='#ffffff';g.fillRect(0,0,W,H);
+  g.fillStyle='#0f172a';g.fillRect(0,0,W,head-30);g.fillStyle='#f97316';g.fillRect(0,head-36,W,6);
+  txt(fit(g,d.team,W-2*P,'700 44px '+F),P,74,'700 44px '+F,'#ffffff');
+  txt(d.title+' · '+d.date,P,118,'600 28px '+F,'#e2e8f0');txt(d.info,P,156,'500 24px '+F,'#cbd5e1');
+  if(d.ended&&d.places[0]){const w=d.places[0];txt('WINNERS',W-P,70,'800 22px '+F,'#f97316','right');const nm=fit(g,w.name,420,'800 44px '+F);g.font='800 44px '+F;const tw=g.measureText(nm).width;txt(nm,W-P,118,'800 44px '+F,'#ffffff','right');dot(W-P-tw-24,103,13,w.col)}
+  let y=head+30;y=h2(d.ended?'Final placings':'Standings so far',y);
+  d.places.forEach((p,k)=>{y+=14;if(k%2){g.fillStyle='#f8fafc';g.fillRect(P-12,y,W-2*P+24,50+plLines[k].length*34)}
+    txt(p.n+'.',P,y+40,'800 32px '+F,p.n===1&&d.ended?'#f97316':'#0f172a');dot(P+72,y+29,14,p.col);txt(fit(g,p.name,W-2*P-120,'700 32px '+F),P+100,y+40,'700 32px '+F,'#0f172a');
+    plLines[k].forEach((l,j)=>txt(l,P+100,y+78+j*34,'500 26px '+F,'#475569'));y+=50+plLines[k].length*34});
+  const score=(x,yy,m,w)=>{const half=(w-120)/2;dot(x+12,yy-9,11,m.a.col);txt(fit(g,m.a.name,half-36,'600 28px '+F),x+32,yy,'600 28px '+F,'#0f172a');
+    txt(m.sa+' – '+m.sb,x+half+60,yy,'800 30px '+F,'#0f172a','center');txt(fit(g,m.b.name,half-36,'600 28px '+F),x+w-32,yy,'600 28px '+F,'#0f172a','right');dot(x+w-12,yy-9,11,m.b.col)};
+  if(d.ko.length){y+=56;y=h2('Knockout',y);d.ko.forEach(m=>{y+=62;txt(m.label,P,y-4,'700 24px '+F,'#64748b');score(P+250,y,m,W-2*P-250)})}
+  if(d.rr.length){y+=56;y=h2('Round robin',y);d.rr.forEach(r=>{y+=14;r.games.forEach((m,j)=>{y+=44;if(!j)txt('R'+r.r,P,y,'700 24px '+F,'#64748b');score(P+100,y,m,W-2*P-100)})})}
+  if(d.table.length){y+=56;y=h2('Table',y);y+=14;const X=[P,W-P-400,W-P-320,W-P-240,W-P-160,W-P];
+    g.fillStyle='#e2e8f0';g.fillRect(P-12,y,W-2*P+24,58);['Team','P','W','D','L','+/−'].forEach((l,i)=>txt(l,i?X[i]-(i===5?0:0):X[0],y+38,'700 24px '+F,'#334155',i?(i===5?'right':'center'):'left'));y+=58;
+    d.table.forEach((r,k)=>{if(k%2){g.fillStyle='#f8fafc';g.fillRect(P-12,y,W-2*P+24,54)}dot(P+12,y+27,11,r.col);txt(fit(g,r.name,X[1]-P-80,'600 28px '+F),P+34,y+37,'600 28px '+F,'#0f172a');
+      [r.p,r.w,r.d,r.l].forEach((v,i)=>txt(String(v),X[i+1],y+37,'500 28px '+F,'#0f172a','center'));txt((r.diff>0?'+':'')+r.diff,X[5],y+37,'700 28px '+F,'#0f172a','right');y+=54})}
+  g.fillStyle='#e2e8f0';g.fillRect(P-12,y+24,W-2*P+24,2);txt('Made with '+d.app,P,y+68,'500 22px '+F,'#94a3b8');
+  return c}
+async function shareCanvas(c,name,title,alt){
+  try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=blob&&new File([blob],name,{type:'image/png'});
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title});return}}
+  catch(e){if(e&&e.name==='AbortError')return}   // they closed the share menu
+  ui.picUrl=c.toDataURL('image/png');ui.picName=name;ui.picAlt=alt;ui.sheet='pic';renderSheet()}
+function tourSharePic(){const d=tourPicData(),c=d&&drawTourPic(d);if(!c){toast('This browser can’t make pictures: use Copy for WhatsApp instead');return}
+  dbg('tourPic',[]);return shareCanvas(c,'tournament-'+String(S.match.date||'day').replace(/\//g,'-')+'.png',tfull()+' tournament','Tournament results')}
 function viewTour(){return tour().games?tourRunView():tourSetupView()}
 function tourText(){const t=tour();if(!t||!t.teams)return '';const c=tcfg();
   let s='🏆 '+tfull().toUpperCase()+' — '+c.size+'v'+c.size+' MINI TOURNAMENT\n📅 '+S.match.date+' · '+t.teams.length+' teams'+(t.g?' · '+halfMin(t.g)+' min games':'')+'\n\n';
@@ -2218,6 +2263,7 @@ function tourAct(k,id,v){const t=tour();if(!t)return;
     case 'tgt':{const g=t.guests.find(x=>x.id===id);if(g)g.tier=Math.max(1,Math.min(4,+v||2));break}
     case 'tgdel':if(t.games)return;t.guests=t.guests.filter(x=>x.id!==id);break;
     case 'tstart':tourStart();return;
+    case 'tpic':tourSharePic();return;
     case 'tteam':if(!t.teams||!t.teams[+id])return;ui.sheet='tteam';ui.sheetId=+id;renderSheet();return;
     case 'tcol':{const tm=t.teams&&t.teams[+id],c=+v;if(!tm||!TOUR_COL[c])return;const o=t.teams.find(x=>x!==tm&&x.c===c);if(o)o.c=tm.c;tm.c=c;break}   // taken by another team: they swap
     case 'tnick':{const tm=t.teams&&t.teams[+id];if(!tm)return;tm.n=tNick(t.teams.map(x=>x.n));break}
@@ -2617,7 +2663,7 @@ function pmSection(){
   ${units.length?`<h3>Five-player units (2+ min together)</h3><div class="tbl"><table class="pmu"><thead><tr><th>Five</th><th>Min</th><th>Score</th><th>+/−</th></tr></thead><tbody>${units.slice(0,6).map(u=>`<tr><td>${nm(u.ids)}</td><td>${m1(u.sec/60)}</td><td>${u.for}–${u.against}</td><td class="trk ${u.pm>0?'ok':u.pm<0?'way':''}"><b>${sg(u.pm)}</b></td></tr>`).join('')}</tbody></table></div>`:''}`;
 }
 function viewLogs(){
-  const TT=tour()&&tour().teams?`<h2>Tournament summary</h2><textarea id="tourwa2" readonly>${esc(tourText())}</textarea><div class="pbtns" style="margin-top:8px"><button class="btn pri" data-act="copy:tourwa2">Copy for WhatsApp</button></div>`:'';
+  const TT=tour()&&tour().teams?`<h2>Tournament summary</h2><textarea id="tourwa2" readonly>${esc(tourText())}</textarea><div class="pbtns" style="margin-top:8px"><button class="btn pri" data-act="copy:tourwa2">Copy for WhatsApp</button>${tour().games&&tour().games.some(g=>g.done)?'<button class="btn" data-act="tpic">📷 Share picture</button>':''}</div>`:'';
   const L=S.subLogs.slice().reverse().map(l=>`<div class="${l.kind==='rp'?'rp':''}"><span class="t">${l.time}</span>${esc(l.text)}</div>`).join('')||'<div class="muted">No events yet.</div>';
   return TT+`${S.finished&&S.match.practice?`<div class="banner lock">${scrim()?'Scrimmage':'Practice match'} — not saved to the season.${scrim()?'':' <button class="btn sm" data-act="archive">Save it anyway</button>'}</div>`:''}${overNow()&&S.score.ev.length?`<button class="btn" data-act="ftcheck" style="width:100%;margin-top:8px">✓ Full-time check${ftBaskets().length?' · '+ftBaskets().length+' with no scorer':''}</button>`:''}
   <h2>WhatsApp summary</h2><div class="seg"><button data-act="wafull:0" aria-pressed="${!ui.waFull}">For parents</button><button data-act="wafull:1" aria-pressed="${!!ui.waFull}">For coaches</button></div>
@@ -2844,7 +2890,7 @@ function renderSheet(){
     h=`<h2>Passerelle rule</h2><p>${esc(x.in?pBreach(x.in):'')}</p><p class="muted">Breaking the rule can give the other team points. Use “anyway” for a replacement the referee or the other coach has agreed (e.g. after an injury), or to fix what the app recorded.</p>
     <div class="stack"><button class="btn pri" data-act="close">Cancel</button><button class="btn danger" data-act="pbgo">Bring them on anyway</button></div>`;
   }else if(ui.sheet==='pic'){
-    h=`<h2>📷 Share picture</h2><img class="picimg" src="${ui.picUrl||''}" alt="Full-time minutes and score">
+    h=`<h2>📷 Share picture</h2><img class="picimg" src="${ui.picUrl||''}" alt="${esc(ui.picAlt||'Full-time minutes and score')}">
     <p class="muted small">Long-press the picture to share or save it, or use the button. Then send it in WhatsApp.</p>
     <div class="stack"><a class="btn pri" href="${ui.picUrl||''}" download="${esc(ui.picName||'minutes.png')}">Save the picture</a><button class="btn ghost" data-act="close">Close</button></div>`;
   }else if(ui.sheet==='sqpaste'){
@@ -2961,7 +3007,7 @@ function chgMoveHtml(){
     <div class="grid2" style="margin-top:8px"><input id="chgv" type="text" inputmode="numeric" placeholder="went on at mm:ss" style="min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px"><button class="btn" data-act="chgset">Move</button></div>
     <p class="note">Between ${mmss(L.hi)}${(()=>{const C=chgList(),p=C.length>1?C[C.length-2].c:len();return L.hi>=p-0.5?' ('+(C.length>1?'the change before':'start of '+qLabel(S.period))+')':''})()} and ${mmss(L.lo)}${L.lo<=S.clockSeconds+0.5?' (now)':''}.</p>`}
 /* ---------- debug trace: every engine action + what the app believed afterwards ---------- */
-const APP_VERSION='2.39.1 · 2026-12-07';
+const APP_VERSION='2.40.0 · 2026-12-07';
 let dbgDepth=0;
 function dbgInit(){S.debug={app:APP_VERSION,created:new Date().toISOString(),start:{config:JSON.parse(JSON.stringify(S.config)),roster:JSON.parse(JSON.stringify(S.roster)),closersIds:S.closersIds.slice(),periods:S.periods.slice(),focus:S.match.focus||null,scrim:S.match.scrim||0,owed:JSON.parse(JSON.stringify(seasonOwed()))},ev:[]}}
 const ids2n=a=>(a||[]).map(id=>{const p=P(id);return p?p.num:id});
@@ -3044,7 +3090,7 @@ window.addEventListener&&window.addEventListener('error',e=>dbg('error',[String(
 /* ---------- events ---------- */
 function act(a,e){
   const [k,id,v]=a.split(':');
-  if(/^t(cfg|opt|make|sel|gadd|gt|gdel|start|clock|clkreset|sc|undo|track|fin|back|endgo|again|new|team|col|nick)$/.test(k)){tourAct(k,id,v);return}
+  if(/^t(cfg|opt|make|sel|gadd|gt|gdel|start|clock|clkreset|sc|undo|track|fin|back|endgo|again|new|team|col|nick|pic)$/.test(k)){tourAct(k,id,v);return}
   switch(k){
     case 'tab':ui.tab=id;ui.pendingOut=null;render();window.scrollTo(0,0);break;
     case 'clock':if(S.finished)break;if(!S.started||S.clockSeconds>0)toggleClock();else openBreak(),render();break;

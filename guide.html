@@ -63,7 +63,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   <div class="top"><img src="icon-192.png" alt=""><h1>Rotation Station</h1></div>
   <p class="lede">A free phone app for youth basketball coaches. It plans who plays when, so every player gets fair minutes, tells you when to sub, and keeps the score and fouls during the game.</p>
   <div class="row"><a class="btn pri" href="./">Open the app</a></div>
-  <p class="muted">This guide is for version 2.39.1 · 2026-12-07.</p>
+  <p class="muted">This guide is for version 2.40.0 · 2026-12-07.</p>
   <ul class="toc" aria-label="Contents">
     <li><a href="#install">Install</a></li>
     <li><a href="#first">First time</a></li>
@@ -72,6 +72,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
     <li><a href="#gameday">Game day</a></li>
     <li><a href="#live">During the game</a></li>
     <li><a href="#after">After the game</a></li>
+    <li><a href="#tournament">Mini tournament</a></li>
     <li><a href="#share">Assistant coach</a></li>
     <li><a href="#alerts">Alerts</a></li>
     <li><a href="#help">Problems</a></li>
@@ -161,10 +162,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   <li>Mark anyone missing as <b>Out</b> and check your five starters. Out is for one game only. The player stays in your squad.</li>
   <li>Squad bigger than the match-day limit (12 by default, set under <b>Squad &amp; tiers</b>)? The list shows how many you’ve picked, for example “12 of 14 picked”, and warns while there are too many. Players you mark Out show as <b>Not picked</b>. Tap that to switch to <b>Not here</b> if they’re actually away. “Sat out 2” next to a name counts this season’s games they weren’t picked, so you can rotate it fairly. The season table shows <b>NP</b> for those games.</li>
   <li>Type the opponent’s name and pick <b>Game</b>, <b>Practice</b> or <b>🏆 Tournament</b>. Practice games and tournaments aren’t saved to the season.</li>
-  <li><b>🏆 Tournament</b> is an in-house mini tournament for training. On the Live tab pick <b>3v3, 4v4 or 5v5</b>, how many games run at once (1 or 2 courts), the time you have (e.g. 40 min), the gap between games, whether each pair plays once or twice, the knockout (a final, semi-finals + final, or none), whether there’s a 3rd-place game and, with 2 courts, whether the final and 3rd place run at once or one after the other (3rd place first) and the scoring: <b>Standard</b> (1, 2, 3) or <b>Simple</b> (1 inside the arc or a free throw, 2 from outside).
-    <ul><li><b>Players</b> are everyone marked here, plus any <b>guests</b> (a coach, a player from another age group). Give each guest a strength T1–T4 so the teams stay fair. Guests are for that day only: never in the squad, the season or the stats.</li>
-    <li><b>Teams:</b> when the numbers don’t divide evenly, you get both choices with the game length each gives: extra players as <b>subs</b> (always the lower tiers, so no team gets an extra strong player) or <b>more, smaller teams</b>. <b>Make teams</b> balances strength by tier, then spreads guards, forwards and ball-handlers. <b>Shuffle</b> for another fair split, or tap two players to swap them. Each team gets a random NBA nickname; tap the team’s name to pick its bib colour (a colour another team has swaps with them) or roll a new nickname.</li>
-    <li><b>Playing:</b> one clock for the round. Track one court with big score buttons and type the other court’s score. <b>Finish round</b> moves on, the table updates (wins, then points difference), and the knockout is set from it: 1st v 2nd and 3rd v 4th, or with semi-finals 1st v 4th and 2nd v 3rd, the winners meeting in the final and the losers in the 3rd-place game. A level final can’t finish, so play on to the next basket. At the end: the winners, placings, results and a WhatsApp summary (no tiers in it). <b>Again, same teams</b> or <b>New teams</b> starts another one.</li></ul></li>
+  <li><b>🏆 Tournament</b> turns a training session into a mini tournament: fair teams, everyone plays everyone, then the knockout. See <a href="#tournament">Mini tournament</a>.</li>
   <li>Optional: type a one-line <b>game plan</b>, such as “Slow their #3 early · take the easy bucket”. It shows on the glance screen and the half-time card, and a new match clears it. It isn’t in the WhatsApp summary.</li>
   <li>Optional: pick your <b>Captain</b>. They show as (Capt.) on the rotation sheet, the rotation card and the summary, and the glance screen tells you when they’re on the bench so you can name a floor captain. The captain stays set from game to game.</li>
   <li>Optional: a <b>Quarter focus</b> gives your strongest line-ups to the quarters that matter most, for example Q3 + Q4. Nobody’s total minutes change, only when they play them.
@@ -247,6 +245,57 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   </div>
 </div>
 
+<h2 id="tournament">Mini tournament (training)</h2>
+<p>For a training session: split everyone here into fair teams for 3v3, 4v4 or 5v5, play every team against every other in the time you have, then a knockout. Nothing goes into the season or the stats. Start it on the <b>⚡ Game-day sheet</b>: pick <b>🏆 Tournament</b> (before tip-off), then go to the <b>Live</b> tab.</p>
+<div class="shot">
+  <figure><img src="shots/tour-teams.png" width="390" height="760" loading="lazy" alt="Mini tournament set-up: two ways to split the players with the rounds and game length for each, a Shuffle teams button, and four team cards with colour dots, nicknames and players"><figcaption>Making the teams</figcaption></figure>
+  <div>
+    <h3>1. Set it up</h3>
+    <ul>
+      <li><b>Game</b>: 3v3, 4v4 or 5v5. <b>Games at once</b>: 1 court, or 2 side by side.</li>
+      <li><b>Time we have</b> (20–60 min) and <b>Between games</b> (1–3 min to swap over). The app works out how long each game can be.</li>
+      <li><b>Each pair plays</b> once or twice.</li>
+      <li><b>Knockout</b>: a <b>Final</b> (1st v 2nd), <b>Semis + final</b> (1st v 4th and 2nd v 3rd, the winners meet in the final), or <b>None</b> (the table decides it). A <b>3rd-place game</b> if you want one. With 2 courts, the final and 3rd place can run <b>at once</b> or <b>one after the other</b> (3rd place first, so everyone watches the final). Semis and 3rd place need 4 teams.</li>
+      <li><b>Scoring</b>: <b>Standard</b> (1, 2, 3) or <b>Simple</b> (1 for a basket inside the arc or a free throw, 2 from outside).</li>
+    </ul>
+    <h3>2. Players and guests</h3>
+    <p>Everyone marked here on the Game-day sheet plays. Add <b>guests</b>, such as a coach or a player from another age group: type a name and pick how strong they are (T1–T4) so the teams stay fair. Guests are for that day only. They never join the squad, the season or the stats.</p>
+    <h3>3. Make the teams</h3>
+    <ul>
+      <li>When the numbers don’t divide evenly, you get both choices, each with its rounds and game length: extra players as <b>subs</b>, or <b>more, smaller teams</b>. Subs are always lower-tier players, so no team gets an extra strong one. They’re spread as evenly as possible and stay with their team all session.</li>
+      <li><b>Make teams</b> balances strength by tier first, then spreads guards, forwards and ball-handlers, so no team is all bigs or has nobody to bring the ball up.</li>
+      <li><b>🔀 Shuffle teams</b> for another fair split. Tap a player, then another, to swap them.</li>
+      <li>Each team gets a random NBA nickname. Tap the team’s name (✎) to pick its bib colour or roll a new nickname. Picking a colour another team has swaps the two.</li>
+      <li>The <b>Schedule</b> under the teams shows every round with its start time from the first tip-off. The Plan tab shows it too. Then tap <b>▶ Start the tournament</b>.</li>
+    </ul>
+  </div>
+</div>
+<div class="shot">
+  <figure><img src="shots/tour-round.png" width="390" height="760" loading="lazy" alt="A tournament round: the game clock, Court 1 with score buttons for both teams and an Undo, and Court 2 with boxes to type the score"><figcaption>Playing a round</figcaption></figure>
+  <div>
+    <h3>4. Play each round</h3>
+    <ul>
+      <li>One clock for the round: tap it to start and pause. It buzzes when time is up.</li>
+      <li>The court you’re <b>tracking</b> has big score buttons and <b>Undo last score</b>. For the other court, type the score at the end or as you go. <b>Track this court</b> swaps them.</li>
+      <li><b>✓ Finish round</b> saves the scores and moves on. The <b>Table</b> updates: 2 points for a win and 1 for a draw, then points difference. The knockout games fill in from it. A level knockout game can’t finish, so play on to the next basket.</li>
+      <li><b>↩ Back to round…</b> reopens the last round if you finished it too soon. <b>End early</b> stops the tournament and keeps the games played so far.</li>
+    </ul>
+  </div>
+</div>
+<div class="shot">
+  <figure><img src="shots/tour-pic.png" width="390" height="672" loading="lazy" alt="The tournament results picture: winners, final placings with each team’s players, knockout and round-robin scores, and the table"><figcaption>The results picture</figcaption></figure>
+  <div>
+    <h3>5. The results</h3>
+    <ul>
+      <li>The winners, then the <b>Final placings</b>. Tap a team to see its players. Below are the table and every result.</li>
+      <li><b>Copy for WhatsApp</b>: the teams with their colours, every result, the table and the winners.</li>
+      <li><b>📷 Share picture</b>: all of that in one image. On a phone it opens the share menu, so pick WhatsApp. Otherwise the picture opens with a <b>Save</b> button. Both are also on the <b>Stats</b> tab.</li>
+      <li>Neither has tiers in it, so they’re fine for the parents’ group.</li>
+      <li><b>Again, same teams</b> runs another tournament with the same teams. <b>New teams</b> starts from the split. <b>Back to a normal game</b> leaves tournament mode.</li>
+    </ul>
+  </div>
+</div>
+
 <h2 id="share">Sharing with an assistant coach or a tablet</h2>
 <div class="shot">
   <figure><img src="shots/share.png" width="390" height="760" loading="lazy" alt="The Name, sharing and reset section of Setup with Copy setup and Paste a setup buttons"><figcaption>Setup → Name, sharing &amp; reset</figcaption></figure>
@@ -314,7 +363,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 
 <footer>
   <p>Free to use. If it helps your team, you can <a href="https://ko-fi.com/rotationstation" target="_blank" rel="noopener">Buy me a coffee</a>.</p>
-  <p>Rotation Station 2.39.1 · 2026-12-07 · free software under the MIT licence · <a href="./">Open the app</a></p>
+  <p>Rotation Station 2.40.0 · 2026-12-07 · free software under the MIT licence · <a href="./">Open the app</a></p>
 </footer>
 
 </div>
