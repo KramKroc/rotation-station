@@ -83,6 +83,22 @@ h3{font-family:var(--display);font-size:16px;letter-spacing:.08em;text-transform
 th.halfcol{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
 .ph b{font-family:var(--display);letter-spacing:.04em;font-size:18px;text-transform:uppercase}
 .swaps{display:grid;gap:4px}
+.tdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid var(--muted);flex-shrink:0}
+.topts{display:grid;gap:8px}.topt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;width:100%}.topt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.tteam{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tth{display:flex;align-items:center;gap:2px}
+.tpl{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;min-height:40px;padding:2px 6px;border-radius:8px;cursor:pointer;font-size:14px;min-width:0}
+.tpl:disabled{cursor:default}.tpl .tn,.tgrow .tn,.tin .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpl.sel{background:var(--accent);color:var(--accent-ink)}
+.tgrow{display:flex;align-items:center;gap:6px;margin:6px 0}.tgrow .seg button{min-width:40px;padding:0 6px}
+.tgadd{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.tgh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tgh .btn{margin-left:auto}
+.tin{display:grid;grid-template-columns:1fr 60px auto 60px 1fr;gap:6px;align-items:center}.tin .inp{text-align:center;font-size:20px;font-weight:800;padding:0 4px}.tin .tn.r{text-align:right}
+.gsrow.s2{grid-template-columns:minmax(52px,1fr) minmax(40px,48px) repeat(2,minmax(46px,60px))}
+.ttab{width:100%;border-collapse:collapse}.ttab td,.ttab th{padding:6px 4px;text-align:center}.ttab td:first-child,.ttab th:first-child{text-align:left}
+.tsched{display:grid;gap:4px;font-size:14px}.tsr{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:6px 8px;border-radius:8px;background:var(--panel)}.tsr.now{box-shadow:0 0 0 2px var(--accent)}.tsr.past{opacity:.7}
+.tplace{margin:4px 0;padding-left:24px}.tplace li{padding:2px 0}
 .brkbox{border:2px solid var(--warn);border-radius:12px;padding:10px 12px;margin:10px 0;display:grid;gap:6px}.brkbox.same{border-color:var(--line,#444);border-width:1px}.brkbox .ph{font-size:15px}
 .swap{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:15px}
 .swap span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1095,7 +1111,7 @@ function swapRows(n){
    silent looping video, which phones treat as "something is playing" (technique and media from NoSleep.js, MIT licence). */
 let wakeLock=null,awakeVid=null;ui.awake='none';
 const NOSLEEP_WEBM="data:video/webm;base64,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",NOSLEEP_MP4="data:video/mp4;base64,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";
-const wantAwake=()=>S.started&&!S.finished;
+const wantAwake=()=>(S.started&&!S.finished)||!!(tour()&&tour().clk&&tour().clk.run);
 function awakeVideo(){
   if(awakeVid||typeof document.createElement!=='function')return awakeVid;
   const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('muted','');v.muted=true;v.setAttribute('title','Keep screen on');
@@ -1986,19 +2002,225 @@ function execCopy(text){
 }
 function copyText(id){
   const ta=document.getElementById(id);if(!ta)return;const text=ta.value;
-  const label=/^dbgpart/.test(id)?(ui.trace&&ui.trace.parts&&ui.trace.parts.length>1?'Debug trace part '+id.slice(7):'Debug trace'):({wa:'WhatsApp summary',csv:'CSV',rotcard:'Rotation card',seasoncsv:'Season CSV',backup:'Season backup',setup:'Setup'}[id]||'Text');
+  const label=/^dbgpart/.test(id)?(ui.trace&&ui.trace.parts&&ui.trace.parts.length>1?'Debug trace part '+id.slice(7):'Debug trace'):({wa:'WhatsApp summary',csv:'CSV',rotcard:'Rotation card',seasoncsv:'Season CSV',backup:'Season backup',setup:'Setup',tourwa:'Tournament summary',tourwa2:'Tournament summary'}[id]||'Text');
   if(execCopy(text)){toast(label+' copied');return}
   const sheet=()=>{ui.sheet='copy';ui.copyText=text;ui.copyLabel=label;renderSheet();
     setTimeout(()=>{const t=document.getElementById('copyArea');if(t){t.focus();t.setSelectionRange(0,t.value.length)}},60)};
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast(label+' copied'),sheet);else sheet()}catch(e){sheet()}
 }
 
+/* ---------- mini tournament (2.38): balanced teams, a timed round robin, then finals ---------- */
+const TOUR_COL=[['Red','#ef4444'],['Blue','#3b82f6'],['Green','#22c55e'],['Yellow','#eab308'],['White','#f8fafc'],['Black','#111827'],['Orange','#f97316'],['Purple','#a855f7'],['Pink','#ec4899'],['Grey','#94a3b8']];
+const TOUR_DEF={size:3,courts:2,total:40,turn:2,rr:1,po:'both',simple:0};
+const tour=()=>S.match&&S.match.tour||null;
+const tcfg=()=>{const t=tour();return t&&t.cfg?t.cfg:{...TOUR_DEF,...(S.config.tour||{})}};   // frozen once the tournament starts
+const TW=t=>5-t;   // strength: T1 4 … T4 1
+const halfMin=g=>g<1?'½':Math.floor(g)+(g%1?'½':'');
+const tdot=i=>`<i class="tdot" style="background:${(TOUR_COL[i]||TOUR_COL[0])[1]}"></i>`;
+const tTeam=i=>{const t=tour();return i==null?'?':t.teams[i].n};
+function tourOn(){
+  if(S.started){toast('The game has started: finish it first');return}
+  if(scrim())setScrim(0);S.match.practice=true;
+  S.match.tour={guests:[],opt:null,teams:null,k:null,games:null,cur:0,R:0,g:0,clk:null,undo:[],tc:1,ended:false};
+  log('TOURNAMENT mode: teams, round robin and finals (not saved to the season)');ui.sheet=null;ui.tab='live';save();render();
+}
+function tourOff(){const t=tour();if(!t)return true;
+  if(t.games&&!t.ended){toast('The tournament is still on: end it first (Live → End early)');return false}
+  S.match.tour=null;log('Tournament mode off');return true}
+function tourPlayers(){const t=tour();
+  return availList().map(p=>({id:p.id,num:p.num,name:p.name,tier:p.tier,pos:p.pos||'',bh:!!p.bh}))
+    .concat((t?t.guests:[]).map(g=>({id:g.id,num:null,name:g.name,tier:g.tier,pos:'',bh:false,guest:true})))}
+const tGuest=id=>{const t=tour();return t&&t.guests.find(g=>g.id===id)};
+const tTier=id=>{const g=tGuest(id);return g?g.tier:(P(id)||{tier:4}).tier};
+const tName=id=>{const g=tGuest(id);if(g)return esc(g.name)+' <span class="muted small">guest</span>';const p=P(id);return p?'#'+(p.num??'?')+' '+esc(p.name):'?'};
+const tNameTxt=id=>{const g=tGuest(id);if(g)return g.name+' (guest)';const p=P(id);return p?'#'+(p.num??'?')+' '+p.name:'?'};
+// the schedule: every pair (once or twice), as few rounds as the courts allow, resting teams first
+function tourRR(T){const c=tcfg(),pairs=[],L=T%2?T+1:T,arr=[...Array(L).keys()];
+  for(let r=0;r<L-1;r++){for(let i=0;i<L/2;i++){const a=arr[i],b=arr[L-1-i];if(a<T&&b<T)pairs.push([a,b])}arr.splice(1,0,arr.pop())}
+  const all=+c.rr>1?pairs.concat(pairs.map(([a,b])=>[b,a])):pairs,rounds=[],last={};let rem=all.map((p,i)=>({p,i}));
+  while(rem.length){const used=new Set(),r=[],sc=x=>(last[x.p[0]]??-9)+(last[x.p[1]]??-9);
+    rem.slice().sort((x,y)=>sc(x)-sc(y)||x.i-y.i).forEach(x=>{if(r.length<+c.courts&&!used.has(x.p[0])&&!used.has(x.p[1])){r.push(x);used.add(x.p[0]);used.add(x.p[1])}});
+    r.forEach(x=>{last[x.p[0]]=last[x.p[1]]=rounds.length});rem=rem.filter(x=>!r.includes(x));rounds.push(r.map(x=>x.p))}
+  return rounds}
+const tourPO=T=>{const po=tcfg().po;return T<3||po==='none'?[]:T>=4&&po==='both'?['3rd','final']:['final']};
+const poRounds=T=>{const n=tourPO(T).length;return n===2&&+tcfg().courts<2?2:n};
+function tourTime(T){const c=tcfg(),R=tourRR(T).length+poRounds(T);return {R,g:Math.max(0,Math.floor((c.total-(R-1)*c.turn)/R*2)/2)}}
+// the two ways to split when the numbers don't divide: extras as lower-tier subs, or more (smaller) teams
+function tourOpts(){const n=tourPlayers().length,k=+tcfg().size,o=[],a=Math.floor(n/k),e=n-a*k,b=Math.ceil(n/k);
+  if(a>=2)o.push({opt:'subs',T:a,subs:e,sizes:Array(a).fill(k)});
+  if(e>0&&b>=2&&Math.floor(n/b)>=Math.max(2,k-1)){const base=Math.floor(n/b),x=n%b;o.push({opt:'more',T:b,subs:0,sizes:Array.from({length:b},(_,i)=>base+(i<x?1:0))})}
+  return o.map(x=>({...x,...tourTime(x.T)}))}
+function optLabel(o){const k=+tcfg().size;
+  if(o.opt==='subs')return o.T+' teams of '+k+(o.subs?' + '+o.subs+' sub'+(o.subs>1?'s':''):'');
+  const c={};o.sizes.forEach(s=>c[s]=(c[s]||0)+1);return o.T+' teams: '+Object.keys(c).sort((x,y)=>y-x).map(s=>c[s]+' of '+s).join(', ')}
+// how uneven the teams are: strength first, then tiers, forwards/guards and ball-handlers
+function tourObj(teams,by){
+  const spread=f=>{const v=teams.map(f);return Math.max(...v)-Math.min(...v)},all=t=>t.ids.concat(t.subs),T=teams.length;
+  let o=3*spread(t=>sum(t.ids.map(id=>TW(by[id].tier)))+0.5*sum(t.subs.map(id=>TW(by[id].tier))));
+  for(const k of [1,2,3,4])o+=spread(t=>all(t).filter(id=>by[id].tier===k).length);
+  const ps=Object.values(by);
+  if(ps.some(p=>p.pos))o+=1.5*spread(t=>sum(all(t).map(id=>({F:1,GF:.5})[by[id].pos]||0)))+1.5*spread(t=>sum(all(t).map(id=>({G:1,GF:.5})[by[id].pos]||0)));
+  if(ps.some(p=>p.bh)){o+=1.5*spread(t=>all(t).filter(id=>by[id].bh).length);if(ps.filter(p=>p.bh).length>=T)o+=2*teams.filter(t=>!all(t).some(id=>by[id].bh)).length}
+  return o}
+function tourSplit(opt){
+  const O=tourOpts(),o=O.find(x=>x.opt===opt)||O[0];if(!o)return null;
+  const pl=tourPlayers(),n=pl.length,by=Object.fromEntries(pl.map(p=>[p.id,p])),T=o.T,cands=[];
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  for(let run=0;run<8;run++){
+    const sh=shuffle(pl.slice()).sort((a,b)=>a.tier-b.tier),nS=o.opt==='subs'?o.subs:0,main=sh.slice(0,n-nS),subs=sh.slice(n-nS);
+    const teams=Array.from({length:T},()=>({ids:[],subs:[]})),str=t=>sum(t.ids.map(id=>TW(by[id].tier)));
+    main.forEach(p=>{const i=[...teams.keys()].filter(i=>teams[i].ids.length<o.sizes[i]).sort((a,b)=>str(teams[a])-str(teams[b])||teams[a].ids.length-teams[b].ids.length)[0];teams[i].ids.push(p.id)});
+    subs.forEach(p=>{const i=[...teams.keys()].sort((a,b)=>teams[a].subs.length-teams[b].subs.length||str(teams[a])-str(teams[b]))[0];teams[i].subs.push(p.id)});
+    let cur=tourObj(teams,by),imp=true,guard=0;
+    while(imp&&guard++<40){imp=false;
+      for(let a=0;a<T;a++)for(let b=a+1;b<T;b++)for(const ka of ['ids','subs'])for(const kb of ['ids','subs']){const A=teams[a][ka],B=teams[b][kb];
+        for(let i=0;i<A.length;i++)for(let j=0;j<B.length;j++){
+          if(ka!==kb&&by[A[i]].tier!==by[B[j]].tier)continue;   // subs stay the lower tiers
+          [A[i],B[j]]=[B[j],A[i]];const v=tourObj(teams,by);if(v<cur-1e-9){cur=v;imp=true}else [A[i],B[j]]=[B[j],A[i]]}}}
+    cands.push({teams:JSON.parse(JSON.stringify(teams)),o:cur})}
+  const m=Math.min(...cands.map(x=>x.o)),ok=cands.filter(x=>x.o<=m+0.01);
+  return {opt:o.opt,teams:ok[Math.floor(Math.random()*ok.length)].teams}}
+function tourMake(){const t=tour(),r=tourSplit(t.opt);if(!r){toast('Not enough players for two teams');return}
+  t.opt=r.opt;t.k=+tcfg().size;t.teams=r.teams.map((x,i)=>({n:(TOUR_COL[i]||['Team '+(i+1)])[0],ids:x.ids,subs:x.subs}));ui.tsel=null;
+  log('TOURNAMENT: '+t.teams.length+' teams made ('+t.k+'v'+t.k+')');save();render()}
+function tourTeamsOk(){const t=tour();if(!t||!t.teams)return false;if(t.games)return true;
+  const ids=new Set(tourPlayers().map(p=>p.id)),tids=t.teams.flatMap(x=>x.ids.concat(x.subs));
+  return t.k===+tcfg().size&&tids.length===ids.size&&tids.every(id=>ids.has(id))}
+function tourSel(id){const t=tour();if(!t||t.games||!t.teams)return;
+  if(!ui.tsel||ui.tsel===id){ui.tsel=ui.tsel===id?null:id;render();return}
+  const find=x=>{for(const tm of t.teams)for(const k of ['ids','subs']){const i=tm[k].indexOf(x);if(i>=0)return [tm[k],i]}};
+  const [A,i]=find(ui.tsel),[B,j]=find(id);[A[i],B[j]]=[B[j],A[i]];ui.tsel=null;save();render()}
+function tourStart(){const t=tour();if(!tourTeamsOk())return;const T=t.teams.length,c=tcfg(),rr=tourRR(T),po=tourPO(T),tt=tourTime(T);
+  if(tt.g<2){toast('Games would be under 2 minutes: add time, fewer teams, or play each other once');return}
+  const G=[],mk=(r,court,st,a=null,b=null)=>({r,court,st,a,b,sa:0,sb:0,done:false});
+  rr.forEach((r,ri)=>r.forEach(([a,b],ci)=>G.push(mk(ri,ci+1,'rr',a,b))));let r=rr.length;
+  if(po.length===2&&+c.courts>=2)G.push(mk(r,1,'final'),mk(r,2,'3rd'));else po.forEach(s=>G.push(mk(r++,1,s)));
+  t.cfg={...c};t.games=G;t.R=Math.max(...G.map(g=>g.r))+1;t.g=tt.g;t.cur=0;t.clk={left:tt.g*60,run:false,at:0};t.undo=[];t.tc=1;t.ended=false;
+  log('TOURNAMENT start: '+T+' teams, '+t.R+' rounds of '+halfMin(t.g)+' min');save();render();window.scrollTo(0,0)}
+function tourTick(){const t=tour();if(!t||!t.clk||!t.clk.run)return false;const now=Date.now();t.clk.left=Math.max(0,t.clk.left-Math.max(0,(now-t.clk.at)/1000));t.clk.at=now;
+  if(t.clk.left<=0){t.clk.run=false;buzz('qend');releaseWake();save();render();toast('Time! Put in the scores, then Finish round')}return true}
+function tourClock(){const t=tour();if(!t||!t.clk||t.ended)return;tourTick();if(t.clk.left<=0)return;t.clk.run=!t.clk.run;t.clk.at=Date.now();requestWake();save();render()}
+function tourScore(gi,side,pts){const t=tour(),g=t&&t.games&&t.games[+gi];if(!g||g.done||g.r!==t.cur)return;const k=side==='a'?'sa':'sb';
+  if(g[k]+pts<0)return;g[k]+=pts;t.undo.push({gi:+gi,k,pts});if(t.undo.length>60)t.undo.shift();save();render()}
+function tourType(id,v){const t=tour(),[gi,side]=String(id).split('.'),g=t&&t.games&&t.games[+gi];if(!g||g.done)return;g[side==='a'?'sa':'sb']=Math.max(0,Math.min(999,parseInt(v,10)||0));save()}
+function tourUndo(){const t=tour(),u=t&&t.undo.pop();if(!u)return;const g=t.games[u.gi];if(g&&!g.done)g[u.k]=Math.max(0,g[u.k]-u.pts);save();render()}
+function tourTable(){const t=tour(),r=t.teams.map((x,i)=>({i,p:0,w:0,d:0,l:0,pf:0,pa:0}));
+  (t.games||[]).filter(g=>g.st==='rr'&&g.done).forEach(g=>{const A=r[g.a],B=r[g.b];A.p++;B.p++;A.pf+=g.sa;A.pa+=g.sb;B.pf+=g.sb;B.pa+=g.sa;if(g.sa>g.sb){A.w++;B.l++}else if(g.sa<g.sb){B.w++;A.l++}else{A.d++;B.d++}});
+  return r.sort((x,y)=>(2*y.w+y.d)-(2*x.w+x.d)||(y.pf-y.pa)-(x.pf-x.pa)||y.pf-x.pf||x.i-y.i)}
+function tourSeed(){const t=tour();if(t.games.some(g=>g.st==='rr'&&!g.done))return;const s=tourTable();
+  t.games.filter(g=>g.st!=='rr'&&!g.done).forEach(g=>{const [x,y]=g.st==='final'?[s[0],s[1]]:[s[2],s[3]];g.a=x?x.i:null;g.b=y?y.i:null})}
+function tourFinish(){const t=tour();if(!t||!t.games||t.ended)return;tourTick();const G=t.games.filter(g=>g.r===t.cur);
+  const lvl=G.find(g=>g.st!=='rr'&&g.sa===g.sb);if(lvl){toast((lvl.st==='final'?'The final':'The 3rd-place game')+' is level: play on, next basket wins');return}
+  G.forEach(g=>g.done=true);log('TOURNAMENT round '+(t.cur+1)+': '+G.map(g=>tTeam(g.a)+' '+g.sa+'–'+g.sb+' '+tTeam(g.b)).join(', '));
+  t.cur++;t.undo=[];t.clk={left:t.g*60,run:false,at:0};
+  if(t.cur>=t.R){t.ended=true;log('TOURNAMENT over: '+tPlaces().map((i,k)=>(k+1)+'. '+tTeam(i)).join(', '))}else tourSeed();
+  releaseWake();save();render();window.scrollTo(0,0)}
+function tourBack(){const t=tour();if(!t||!t.games||!t.cur)return;t.cur--;t.ended=false;t.games.filter(g=>g.r===t.cur).forEach(g=>g.done=false);
+  if(t.games.some(g=>g.st==='rr'&&!g.done))t.games.filter(g=>g.st!=='rr').forEach(g=>{g.a=g.b=null});
+  t.clk={left:0,run:false,at:0};t.undo=[];log('TOURNAMENT: back to round '+(t.cur+1));save();render()}
+function tourEnd(){const t=tour();if(!t||!t.games)return;t.clk.run=false;t.ended=true;ui.sheet=null;log('TOURNAMENT ended early after round '+t.cur);releaseWake();save();render()}
+function tPlaces(){const t=tour(),tab=tourTable().map(r=>r.i),f=t.games.find(g=>g.st==='final'&&g.done),th=t.games.find(g=>g.st==='3rd'&&g.done),out=[];
+  const w=g=>g.sa>g.sb?[g.a,g.b]:[g.b,g.a];if(f)out.push(...w(f));if(th)out.push(...w(th));return out.concat(tab.filter(i=>!out.includes(i)))}
+const stageName=s=>({rr:'',final:'🏆 Final','3rd':'🥉 3rd place'})[s];
+function tourSchedHtml(){const t=tour(),c=tcfg(),gl=t.games?t.g:tourTime(t.teams.length).g;let rows;
+  if(t.games)rows=[...Array(t.R).keys()].map(r=>t.games.filter(g=>g.r===r).sort((a,b)=>a.court-b.court));
+  else{const T=t.teams.length,rr=tourRR(T),po=tourPO(T);rows=rr.map(r=>r.map(([a,b],i)=>({st:'rr',a,b,court:i+1})));
+    if(po.length===2&&+c.courts>=2)rows.push([{st:'final',court:1},{st:'3rd',court:2}]);else po.forEach(s=>rows.push([{st:s,court:1}]))}
+  const nm=(g,s)=>g[s]==null?(g.st==='final'?(s==='a'?'1st':'2nd'):(s==='a'?'3rd':'4th')):tdot(g[s])+esc(tTeam(g[s]));
+  return `<div class="tsched">${rows.map((G,r)=>{const at=r*(gl+ +c.turn);
+    return `<div class="tsr${t.games&&r===t.cur&&!t.ended?' now':''}${t.games&&r<t.cur?' past':''}"><span class="muted small">R${r+1} · ${Math.floor(at)}:${at%1?'30':'00'}</span><span>${G.map(g=>(g.st!=='rr'?stageName(g.st)+': ':'')+nm(g,'a')+(g.done?` <b>${g.sa}–${g.sb}</b> `:' v ')+nm(g,'b')+(+c.courts>1?` <span class="muted small">C${g.court}</span>`:'')).join('<br>')}</span></div>`}).join('')}</div>
+    <p class="muted small">${t.R||rows.length} rounds of ${halfMin(gl)} min, ${c.turn} min between. Times are from the first tip-off.</p>`}
+function tMix(x){const all=x.ids.concat(x.subs),pl=Object.fromEntries(tourPlayers().map(p=>[p.id,p])),tc=[1,2,3,4].map(k=>all.filter(id=>tTier(id)===k).length);
+  const f=all.filter(id=>pl[id]&&['F','GF'].includes(pl[id].pos)).length,g=all.filter(id=>pl[id]&&['G','GF'].includes(pl[id].pos)).length,b=all.filter(id=>pl[id]&&pl[id].bh).length;
+  return tc.map((n,i)=>n?'T'+(i+1)+'×'+n:'').filter(Boolean).join(' ')+(g?' · '+g+'G':'')+(f?' · '+f+'F':'')+(b?' · '+b+' BH':'')}
+function tourTeamsHtml(edit){const t=tour(),pl=Object.fromEntries(tourPlayers().map(p=>[p.id,p]));
+  const row=(id,sub)=>{const p=pl[id]||{},tier=tTier(id);return `<button class="tpl${ui.tsel===id?' sel':''}" data-act="tsel:${id}" ${edit?'':'disabled'}><span class="tn">${tName(id)}</span>${sub?'<span class="muted small">sub</span>':''}${p.pos?`<span class="muted small">${posLbl(p.pos)}</span>`:''}${p.bh?'<span class="muted small">BH</span>':''}<span class="tier t${tier}">T${tier}</span></button>`};
+  return `<div class="tteams">${t.teams.map((x,i)=>`<div class="tteam"><div class="tth">${tdot(i)}<b>${esc(x.n)}</b></div><span class="muted small">${tMix(x)}</span>${x.ids.map(id=>row(id,false)).join('')}${x.subs.map(id=>row(id,true)).join('')}</div>`).join('')}</div>`}
+function tourSetupView(){const t=tour(),c=tcfg(),pl=tourPlayers(),O=tourOpts(),o=O.find(x=>x.opt===t.opt)||O[0],ok=tourTeamsOk();
+  const seg=(k,vals,lbl)=>`<div class="seg">${vals.map(v=>`<button data-act="tcfg:${k}:${v}" aria-pressed="${String(c[k])===String(v)}">${lbl?lbl(v):v}</button>`).join('')}</div>`;
+  return `<h2>🏆 Mini tournament</h2><p class="muted small" style="margin-top:-6px">Teams balanced by tier, guards and forwards, and ball-handlers. Everyone plays everyone, then the finals. A practice: nothing goes into the season. <button class="btn sm ghost" data-act="sheet:gameday">Back to a game</button></p>
+  <div class="fields">
+  <div class="field"><label>Game</label>${seg('size',[3,4,5],v=>v+'v'+v)}</div>
+  <div class="field"><label>Games at once (courts)</label>${seg('courts',[1,2])}</div>
+  <div class="field"><label>Time we have</label>${seg('total',[20,30,40,45,60],v=>v+' min')}</div>
+  <div class="field"><label>Between games</label>${seg('turn',[1,2,3],v=>v+' min')}</div>
+  <div class="field"><label>Each pair plays</label>${seg('rr',[1,2],v=>v===1?'Once':'Twice')}</div>
+  <div class="field"><label>Finals</label>${seg('po',['both','final','none'],v=>({both:'Final + 3rd',final:'Final',none:'None'})[v])}<span class="muted small">After the round robin: 1st v 2nd${c.po==='both'?', 3rd v 4th':''}.</span></div>
+  <div class="field"><label>Scoring</label>${seg('simple',[0,1],v=>v?'Simple 1 · 2':'Standard 1 · 2 · 3')}<span class="muted small">${+c.simple?'1 for a basket inside the arc or a free throw, 2 from outside.':'1 a free throw, 2 a basket, 3 from outside.'}</span></div>
+  </div>
+  <h3>Players: ${pl.length}</h3><p class="muted small">${availList().length} from the squad (who’s here is on the <button class="btn sm ghost" data-act="sheet:gameday">Game-day sheet</button>)${t.guests.length?' + '+t.guests.length+' guest'+(t.guests.length>1?'s':''):''}.</p>
+  ${t.guests.map(g=>`<div class="tgrow"><span class="tn">${esc(g.name)}</span><div class="seg">${[1,2,3,4].map(k=>`<button data-act="tgt:${g.id}:${k}" aria-pressed="${g.tier===k}">T${k}</button>`).join('')}</div><button class="btn sm ghost" data-act="tgdel:${g.id}" aria-label="Remove ${esc(g.name)}">✕</button></div>`).join('')}
+  <div class="tgadd"><input id="tgname" class="inp" type="text" maxlength="30" placeholder="Guest, e.g. a coach" aria-label="Guest name"><button class="btn" data-act="tgadd">+ Add guest</button></div>
+  <p class="muted small">Guests are for today only: never in the squad, the season or the stats. Pick how strong they are (T1–T4) so the teams stay fair.</p>
+  ${O.length?`<h3>Teams</h3><div class="topts">${O.map(x=>`<button class="btn topt" data-act="topt:${x.opt}" aria-pressed="${x===o}"><b>${optLabel(x)}</b><span class="muted small">${x.opt==='subs'&&x.subs?'Subs are lower-tier players who rotate in · ':x.opt==='more'?'Short teams get a bit more strength · ':''}${x.R} rounds · ${x.g<2?'<span style="color:var(--warn)">games under 2 min</span>':halfMin(x.g)+' min games'}</span></button>`).join('')}</div>
+  <button class="btn ${ok?'':'pri'}" data-act="tmake" style="width:100%;margin-top:8px">${ok?'🔀 Shuffle teams':'Make teams'}</button>
+  ${ok?`<p class="muted small" style="margin:8px 0 0">Tap a player, then another, to swap them.</p>${tourTeamsHtml(true)}<h3>Schedule</h3>${tourSchedHtml()}
+  <button class="btn pri" data-act="tstart" style="width:100%;margin-top:8px">▶ Start the tournament</button>`:t.teams?'<p class="note">Players or settings changed: make the teams again.</p>':''}`
+  :`<p class="note">Not enough players for two teams of ${c.size}. Add guests or try a smaller game.</p>`}`}
+function tourGameHtml(g,track,simple){const t=tour(),c=t.cfg;
+  const head=`<div class="tgh"><b>${+c.courts>1?'Court '+g.court:'Game'}</b>${g.st!=='rr'?' '+stageName(g.st):''}${track?(t.games.filter(x=>x.r===t.cur).length>1?'<span class="muted small">tracking</span>':''):`<button class="btn sm ghost" data-act="ttrack:${g.court}">Track this court</button>`}</div>`;
+  const lvl=g.st!=='rr'&&g.sa===g.sb&&t.clk.left<=0?'<p class="note" style="margin:0">Level: play on, next basket wins.</p>':'';
+  if(track){const row=(s,i,pts)=>`<div class="gsrow${simple?' s2':''}"><div class="gsl"><span>${tdot(i)}${esc(tTeam(i))}</span><b>${pts}</b></div><button class="btn gm" data-act="tsc:${g.i}.${s}:-1" ${pts?'':'disabled'} aria-label="${esc(tTeam(i))} minus 1">−1</button><button class="btn" data-act="tsc:${g.i}.${s}:1">+1</button><button class="btn" data-act="tsc:${g.i}.${s}:2">+2</button>${simple?'':`<button class="btn" data-act="tsc:${g.i}.${s}:3">+3</button>`}</div>`;
+    return `<div class="gsec tgame">${head}${row('a',g.a,g.sa)}${row('b',g.b,g.sb)}${lvl}<button class="btn" data-act="tundo" ${t.undo.some(u=>u.gi===g.i)?'':'disabled'}>↩ Undo last score</button></div>`}
+  return `<div class="gsec tgame">${head}<div class="tin"><span class="tn">${tdot(g.a)}${esc(tTeam(g.a))}</span><input class="inp" type="number" inputmode="numeric" min="0" data-chg="trs:${g.i}.a" value="${g.sa}" aria-label="${esc(tTeam(g.a))} score"><span>–</span><input class="inp" type="number" inputmode="numeric" min="0" data-chg="trs:${g.i}.b" value="${g.sb}" aria-label="${esc(tTeam(g.b))} score"><span class="tn r">${esc(tTeam(g.b))}${tdot(g.b)}</span></div>${lvl}<span class="muted small">Type the score at the end, or as you go.</span></div>`}
+function tourTableHtml(){const T=tourTable();if(!T.some(r=>r.p))return '';
+  return `<h3>Table</h3><div class="tbl"><table class="ttab"><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>+/−</th></tr>${T.map(r=>`<tr><td>${tdot(r.i)}${esc(tTeam(r.i))}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.pf-r.pa>0?'+':''}${r.pf-r.pa}</td></tr>`).join('')}</table></div>`}
+function tourRunView(){const t=tour(),c=t.cfg,simple=!!+c.simple;
+  if(t.ended){const pl=tPlaces(),w=pl[0];
+    return `<h2>🏆 ${esc(tTeam(w))} win!</h2><div class="gsec"><div class="tth">${tdot(w)}<b>${esc(tTeam(w))}</b></div><span>${t.teams[w].ids.concat(t.teams[w].subs).map(tName).join(', ')}</span></div>
+    <h3>Final placings</h3><ol class="tplace">${pl.map(i=>`<li>${tdot(i)}${esc(tTeam(i))}</li>`).join('')}</ol>${tourTableHtml()}<h3>Results</h3>${tourSchedHtml()}
+    <textarea id="tourwa" readonly hidden>${esc(tourText())}</textarea>
+    <div class="pbtns" style="margin-top:8px"><button class="btn pri" data-act="copy:tourwa">Copy for WhatsApp</button><button class="btn" data-act="tagain">Again, same teams</button><button class="btn" data-act="tnew">New teams</button>${t.cur?`<button class="btn ghost" data-act="tback">↩ Reopen the last round</button>`:''}<button class="btn ghost" data-act="practice:0">Back to a normal game</button></div>`}
+  const G=t.games.map((g,i)=>({...g,i})).filter(g=>g.r===t.cur).sort((a,b)=>a.court-b.court),tc=G.some(g=>g.court===t.tc)?t.tc:G[0].court;
+  const playing=new Set(G.flatMap(g=>[g.a,g.b])),rest=t.teams.map((_,i)=>i).filter(i=>!playing.has(i)),left=t.clk.left,run=t.clk.run;
+  const fin=G.every(g=>g.st!=='rr')?(G.length>1?'Finals':stageName(G[0].st)):'';
+  return `<h2 style="margin-bottom:0">🏆 Round ${t.cur+1} of ${t.R}${fin?' · '+fin:''}</h2>
+  <button id="tclk" class="clock ${run?'run':'stop'}" data-act="tclock" aria-label="Game clock"><div class="digits">${mmss(left)}</div><div class="state">${run?'Running · tap to pause':left<=0?'Time up':left>=t.g*60-0.5?'Tap to start · '+halfMin(t.g)+' min':'Paused · tap to run'}</div></button>
+  <div class="cloaux"><button class="btn ghost" data-act="tclkreset" ${run||left>=t.g*60-0.5?'disabled':''}>↺ Reset clock</button><button class="btn ghost" data-act="sheet:tend">End early</button></div>
+  ${G.filter(g=>g.court===tc).map(g=>tourGameHtml(g,true,simple)).join('')}${G.filter(g=>g.court!==tc).map(g=>tourGameHtml(g,false,simple)).join('')}
+  ${rest.length?`<p class="muted small">Resting: ${rest.map(i=>tdot(i)+esc(tTeam(i))).join(', ')}</p>`:''}
+  <button class="btn pri" data-act="tfin" style="width:100%;margin-top:10px">✓ Finish round ${t.cur+1}${t.cur+1>=t.R?' · end the tournament':''}</button>
+  ${t.cur?`<button class="btn ghost" data-act="tback" style="width:100%;margin-top:6px">↩ Back to round ${t.cur}</button>`:''}
+  ${tourTableHtml()}<h3>Schedule</h3>${tourSchedHtml()}
+  <details class="sec"><summary class="st" style="padding:10px 12px">Teams</summary><div style="padding:0 10px 10px">${tourTeamsHtml(false)}</div></details>`}
+function viewTour(){return tour().games?tourRunView():tourSetupView()}
+function tourText(){const t=tour();if(!t||!t.teams)return '';const c=tcfg();
+  let s='🏆 '+tfull().toUpperCase()+' — '+c.size+'v'+c.size+' MINI TOURNAMENT\n📅 '+S.match.date+' · '+t.teams.length+' teams'+(t.g?' · '+halfMin(t.g)+' min games':'')+'\n\n';
+  t.teams.forEach(x=>s+=x.n+': '+x.ids.concat(x.subs).map(tNameTxt).join(', ')+'\n');
+  if(t.games){const done=t.games.filter(g=>g.done);
+    if(done.length){s+='\nRESULTS\n';[...Array(t.R).keys()].forEach(r=>{const G=done.filter(g=>g.r===r);if(G.length)s+=G.map(g=>(g.st==='rr'?'R'+(r+1):g.st==='final'?'🏆 Final':'🥉 3rd place')+': '+tTeam(g.a)+' '+g.sa+'–'+g.sb+' '+tTeam(g.b)).join('\n')+'\n'})}
+    const T=tourTable();if(T.some(r=>r.p))s+='\nTABLE\n'+T.map((r,k)=>(k+1)+'. '+tTeam(r.i)+'  W'+r.w+' D'+r.d+' L'+r.l+'  '+(r.pf-r.pa>0?'+':'')+(r.pf-r.pa)).join('\n')+'\n';
+    if(t.ended)s+='\n🏆 Winners: '+tTeam(tPlaces()[0])+'\n'}
+  return s}
+function tourAct(k,id,v){const t=tour();if(!t)return;
+  switch(k){
+    case 'tcfg':{if(t.games)break;const c={...TOUR_DEF,...(S.config.tour||{})};c[id]=id==='po'?v:+v;S.config.tour=c;break}
+    case 'topt':t.opt=id;t.teams=null;break;
+    case 'tmake':tourMake();return;
+    case 'tsel':tourSel(id);return;
+    case 'tgadd':{const el=$('#tgname'),nm=(el&&el.value||'').trim().slice(0,30);if(!nm){toast('Type a name first');return}if(t.games)return;t.guests.push({id:'g'+Date.now().toString(36)+t.guests.length,name:nm,tier:2});break}
+    case 'tgt':{const g=t.guests.find(x=>x.id===id);if(g)g.tier=Math.max(1,Math.min(4,+v||2));break}
+    case 'tgdel':if(t.games)return;t.guests=t.guests.filter(x=>x.id!==id);break;
+    case 'tstart':tourStart();return;
+    case 'tclock':tourClock();return;
+    case 'tclkreset':if(t.clk&&!t.clk.run)t.clk.left=t.g*60;break;
+    case 'tsc':{const [gi,side]=String(id).split('.');tourScore(gi,side,+v);return}
+    case 'tundo':tourUndo();return;
+    case 'ttrack':t.tc=+id;break;
+    case 'tfin':tourFinish();return;
+    case 'tback':tourBack();return;
+    case 'tendgo':tourEnd();return;
+    case 'tagain':t.games=null;t.cfg=null;t.ended=false;t.cur=0;t.clk=null;t.undo=[];log('TOURNAMENT: again with the same teams');break;
+    case 'tnew':t.games=null;t.cfg=null;t.ended=false;t.cur=0;t.clk=null;t.undo=[];t.teams=null;log('TOURNAMENT: new teams');break;
+  }
+  save();render()}
+
 /* ---------- render ---------- */
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.act==='tab:'+ui.tab));
   const m=$('#main');
   m.innerHTML=ui.tab==='live'?viewLive():ui.tab==='plan'?viewPlan():ui.tab==='setup'?viewSetup():viewLogs();
-  $('#dock').innerHTML=ui.tab==='live'&&!ui.glance&&(S.started||S.undo.length)?`<div class="dock"><div class="in">
+  $('#dock').innerHTML=ui.tab==='live'&&!ui.glance&&!tour()&&(S.started||S.undo.length)?`<div class="dock"><div class="in">
     <button class="btn undob" data-act="undo" ${S.undo.length?'':'disabled'}>↩ Undo${S.undo.length?`<span class="ul">${esc(undoLabel())}</span>`:''}</button>
     ${S.started?`<button class="btn" data-act="break" ${S.finished?'disabled':''}>${scrim()?'Half-time / full time ⏩':'Quarter break ⏩'}</button>`:''}</div></div>`:'';
   renderSheet();
@@ -2075,6 +2297,7 @@ function viewGlance(){
     ${S.started&&!S.finished?'':'<button class="btn ghost gexit" data-act="glance:0">Back to the full screen</button>'}</div>`;
 }
 function viewLive(){
+  if(tour())return viewTour();
   if(ui.glance)return viewGlance();
   const T=targets(),tot=sum(S.periods),f=elapsedAbs()/tot;
   const on=S.onCourtIds.map(P).filter(Boolean);
@@ -2221,6 +2444,7 @@ function rotationSheet(){
 function openPrint(){const el=document.getElementById('printv');if(!el)return;el.innerHTML=rotationSheet();el.hidden=false}
 function closePrint(){const el=document.getElementById('printv');if(el){el.hidden=true;el.innerHTML=''}}
 function viewPlan(){
+  if(tour())return tourTeamsOk()?'<h2>Tournament schedule</h2>'+tourSchedHtml():'<p class="note">Mini tournament: make the teams on the Live tab and the schedule shows here.</p>';
   const T=targets(),B=blocksAll(),now=elapsedAbs(),PG=pGroups();
   const rows=S.roster.filter(p=>p.active||played(p.id)>0).sort((a,b)=>a.tier-b.tier||b.num-a.num),swapOk=!S.finished;
   const planned=id=>{let s=played(id);B.forEach(b=>{if(b.abs1<=now)return;const pl=S.plan[b.key]||[];if(pl.includes(id))s+=b.abs0>=now?b.dur:b.abs1-now});return s/60};
@@ -2374,8 +2598,9 @@ function pmSection(){
   ${units.length?`<h3>Five-player units (2+ min together)</h3><div class="tbl"><table class="pmu"><thead><tr><th>Five</th><th>Min</th><th>Score</th><th>+/−</th></tr></thead><tbody>${units.slice(0,6).map(u=>`<tr><td>${nm(u.ids)}</td><td>${m1(u.sec/60)}</td><td>${u.for}–${u.against}</td><td class="trk ${u.pm>0?'ok':u.pm<0?'way':''}"><b>${sg(u.pm)}</b></td></tr>`).join('')}</tbody></table></div>`:''}`;
 }
 function viewLogs(){
+  const TT=tour()&&tour().teams?`<h2>Tournament summary</h2><textarea id="tourwa2" readonly>${esc(tourText())}</textarea><div class="pbtns" style="margin-top:8px"><button class="btn pri" data-act="copy:tourwa2">Copy for WhatsApp</button></div>`:'';
   const L=S.subLogs.slice().reverse().map(l=>`<div class="${l.kind==='rp'?'rp':''}"><span class="t">${l.time}</span>${esc(l.text)}</div>`).join('')||'<div class="muted">No events yet.</div>';
-  return `${S.finished&&S.match.practice?`<div class="banner lock">${scrim()?'Scrimmage':'Practice match'} — not saved to the season.${scrim()?'':' <button class="btn sm" data-act="archive">Save it anyway</button>'}</div>`:''}${overNow()&&S.score.ev.length?`<button class="btn" data-act="ftcheck" style="width:100%;margin-top:8px">✓ Full-time check${ftBaskets().length?' · '+ftBaskets().length+' with no scorer':''}</button>`:''}
+  return TT+`${S.finished&&S.match.practice?`<div class="banner lock">${scrim()?'Scrimmage':'Practice match'} — not saved to the season.${scrim()?'':' <button class="btn sm" data-act="archive">Save it anyway</button>'}</div>`:''}${overNow()&&S.score.ev.length?`<button class="btn" data-act="ftcheck" style="width:100%;margin-top:8px">✓ Full-time check${ftBaskets().length?' · '+ftBaskets().length+' with no scorer':''}</button>`:''}
   <h2>WhatsApp summary</h2><div class="seg"><button data-act="wafull:0" aria-pressed="${!ui.waFull}">For parents</button><button data-act="wafull:1" aria-pressed="${!!ui.waFull}">For coaches</button></div>
   <p class="note" style="margin-top:6px">${ui.waFull?'Includes tiers and target minutes. Keep it to the coaches.':'Minutes played, quarters, fouls and scoring, in shirt-number order. No tiers or target minutes, so nobody can read a ranking off it.'}</p>
   <textarea id="wa" readonly>${esc(waText(!!ui.waFull))}</textarea>
@@ -2583,7 +2808,7 @@ function renderSheet(){
     <div class="grid2"><input class="inp" type="text" data-chg="opp" value="${esc(S.match.opp)}" placeholder="Opponent"><input class="inp" type="text" data-chg="date" value="${esc(S.match.date)}"></div>
     <input class="inp" type="text" data-chg="note" maxlength="140" value="${esc(S.match.note||'')}" placeholder="Game plan (optional), e.g. Slow their #3 early" aria-label="Game plan note" style="width:100%;margin-top:8px">
     <p class="muted small" style="margin:4px 0 0">One line for you: shown on the glance screen and the half-time card. Not in the WhatsApp summary.</p>
-    <div class="seg" style="margin-top:8px"><button data-act="practice:0" aria-pressed="${!S.match.practice}">Game</button><button data-act="practice:1" aria-pressed="${!!S.match.practice&&!scrim()}">Practice</button><button data-act="scrimlen:${S.match.scrim||15}" aria-pressed="${scrim()}" ${S.started&&!scrim()?'disabled':''}>Scrimmage</button></div>
+    <div class="seg" style="margin-top:8px"><button data-act="practice:0" aria-pressed="${!S.match.practice}">Game</button><button data-act="practice:1" aria-pressed="${!!S.match.practice&&!scrim()&&!tour()}">Practice</button>${scrim()?'<button data-act="scrimlen:'+S.match.scrim+'" aria-pressed="true">Scrimmage</button>':''}<button data-act="tr:on" aria-pressed="${!!tour()}" ${S.started?'disabled':''}>🏆 Tournament</button></div>${tour()?'<p class="muted small" style="margin:4px 0 0">Mini tournament: balanced teams, everyone plays everyone, then the finals. Set it up on the Live tab.</p>':''}
     <p class="small" style="margin:10px 0 4px"><b>Who's here?</b> Tap to mark in or out · <b>S</b> = starter <span class="chip ${nS===5?'go':'warn'}">Starters ${nS}/5</span> <span class="chip ${over?'warn':'acc'}">${mx&&S.roster.length>mx?`${nA} of ${S.roster.length} picked${over?' · limit '+mx:''}`:nA+' here'}</span></p>
     ${noNum().length?`<p class="note" style="color:var(--warn)">⚠ ${esc(noNum().map(p=>p.name).join(', '))} need${noNum().length===1?'s':''} a shirt number before tip-off (Setup → Squad &amp; tiers).</p>`:''}
     ${over?`<p class="note">Only ${mx} can play (Setup → Squad). Mark ${nA-mx} as not picked. “Sat out” counts this season’s games each player wasn’t picked.</p>`:''}
@@ -2635,6 +2860,9 @@ function renderSheet(){
     const p=P(ui.sheetId);
     h=p?`<h2>Remove #${p.num??'?'} ${esc(p.name)}?</h2><p class="muted">They come off the squad list for good. Their minutes from past games stay in the season table. If they're only missing one game, mark them <b>Out</b> instead.</p>
     <div class="stack"><button class="btn danger" data-act="delp:${p.id}">Yes, remove them</button><button class="btn ghost" data-act="close">Cancel</button></div>`:'<button class="btn ghost" data-act="close">Close</button>';
+  }else if(ui.sheet==='tend'){
+    h=`<h2>End the tournament now?</h2><p class="muted">The games played so far stay in the results and the table. Games not played are dropped.</p>
+    <div class="stack"><button class="btn danger" data-act="tendgo">Yes, end it</button><button class="btn ghost" data-act="close">Keep playing</button></div>`;
   }else if(ui.sheet==='reset'){
     h=`<h2>Start a new match?</h2><p class="muted">This wipes the clock, minutes, fouls and logs for the current match. Your squad and settings stay.${S.subLogs.length?' Copy the WhatsApp summary first if you need it.':''}</p>
     <div class="stack"><button class="btn danger" data-act="reset">Yes, start fresh</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
@@ -2709,7 +2937,7 @@ function chgMoveHtml(){
     <div class="grid2" style="margin-top:8px"><input id="chgv" type="text" inputmode="numeric" placeholder="went on at mm:ss" style="min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px"><button class="btn" data-act="chgset">Move</button></div>
     <p class="note">Between ${mmss(L.hi)}${(()=>{const C=chgList(),p=C.length>1?C[C.length-2].c:len();return L.hi>=p-0.5?' ('+(C.length>1?'the change before':'start of '+qLabel(S.period))+')':''})()} and ${mmss(L.lo)}${L.lo<=S.clockSeconds+0.5?' (now)':''}.</p>`}
 /* ---------- debug trace: every engine action + what the app believed afterwards ---------- */
-const APP_VERSION='2.37.0 · 2026-12-07';
+const APP_VERSION='2.38.0 · 2026-12-07';
 let dbgDepth=0;
 function dbgInit(){S.debug={app:APP_VERSION,created:new Date().toISOString(),start:{config:JSON.parse(JSON.stringify(S.config)),roster:JSON.parse(JSON.stringify(S.roster)),closersIds:S.closersIds.slice(),periods:S.periods.slice(),focus:S.match.focus||null,scrim:S.match.scrim||0,owed:JSON.parse(JSON.stringify(seasonOwed()))},ev:[]}}
 const ids2n=a=>(a||[]).map(id=>{const p=P(id);return p?p.num:id});
@@ -2792,6 +3020,7 @@ window.addEventListener&&window.addEventListener('error',e=>dbg('error',[String(
 /* ---------- events ---------- */
 function act(a,e){
   const [k,id,v]=a.split(':');
+  if(/^t(cfg|opt|make|sel|gadd|gt|gdel|start|clock|clkreset|sc|undo|track|fin|back|endgo|again|new)$/.test(k)){tourAct(k,id,v);return}
   switch(k){
     case 'tab':ui.tab=id;ui.pendingOut=null;render();window.scrollTo(0,0);break;
     case 'clock':if(S.finished)break;if(!S.started||S.clockSeconds>0)toggleClock();else openBreak(),render();break;
@@ -2840,7 +3069,8 @@ function act(a,e){
     case 'sc':addScore(id,+v);if(ui.sheet==='score')renderSheet();break;
     case 'to':callTimeout(id);break;
     case 'archive':archiveGame();render();toast('Saved to the season');if(ftWants())ftOpen();break;
-    case 'practice':if(scrim()&&!setScrim(0))break;S.match.practice=id==='1';save();render();break;
+    case 'tr':tourOn();break;
+    case 'practice':if(!tourOff())break;if(scrim()&&!setScrim(0))break;S.match.practice=id==='1';save();render();break;
     case 'scrimlen':setScrim(+id);break;
     case 'focuslv':{const f=S.match.focus||{q:[3,4]};setFocus(f.q.length?f.q:[3,4],id==='off'?'':id);break}
     case 'focusq':{const f=S.match.focus||{q:[3,4],lv:''},q=+id;setFocus(f.q.includes(q)?f.q.filter(x=>x!==q):[...f.q,q],f.lv);break}
@@ -2959,6 +3189,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.flt;if(!f)return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll(f).forEach(r=>r.hidden=!!q&&!r.textContent.toLowerCase().includes(q))});
 document.addEventListener('change',e=>{
   const c=e.target.dataset.chg;if(!c)return;const [k,id]=c.split(':'),v=e.target.value;
+  if(k==='trs'){tourType(id,v);return}
   if(k==='ft'){ftSet(id,v);return}
   if(k==='ftby'){if(v){ftScorer(id,v);renderSheet()}return}
   if(k==='ge'){const r=geSet(id,v);if(r!=null&&r!==v)e.target.value=r;return}   // a saved game being corrected: nothing changes until it's saved
@@ -2990,6 +3221,7 @@ document.addEventListener('visibilitychange',()=>{
 
 let lastSec=-1,lastNudge=false;
 setInterval(()=>{
+  if(tourTick()){const el=$('#tclk .digits'),t=tour();if(el&&t&&t.clk)el.textContent=mmss(t.clk.left)}
   const moved=tick();
   alertTick();
   if(ui.tab!=='live'||ui.sheet)return;
