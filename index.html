@@ -87,7 +87,8 @@ th.halfcol{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
 .topts{display:grid;gap:8px}.topt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;width:100%}.topt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .tteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
 .tteam{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.tth{display:flex;align-items:center;gap:2px}
+.tth{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:2px;min-height:36px;cursor:pointer;min-width:0}.tth b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tth .tedit{margin-left:auto}
+.tcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.tcol{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:13px;min-width:0}.tcol i{width:28px;height:28px;border-radius:50%;border:1px solid var(--muted)}.tcol[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.tcol span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tpl{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;min-height:40px;padding:2px 6px;border-radius:8px;cursor:pointer;font-size:14px;min-width:0}
 .tpl:disabled{cursor:default}.tpl .tn,.tgrow .tn,.tin .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tpl.sel{background:var(--accent);color:var(--accent-ink)}
@@ -98,7 +99,7 @@ th.halfcol{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
 .gsrow.s2{grid-template-columns:minmax(52px,1fr) minmax(40px,48px) repeat(2,minmax(46px,60px))}
 .ttab{width:100%;border-collapse:collapse}.ttab td,.ttab th{padding:6px 4px;text-align:center}.ttab td:first-child,.ttab th:first-child{text-align:left}
 .tsched{display:grid;gap:4px;font-size:14px}.tsr{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:6px 8px;border-radius:8px;background:var(--panel)}.tsr.now{box-shadow:0 0 0 2px var(--accent)}.tsr.past{opacity:.7}
-.tplace{margin:4px 0;padding-left:24px}.tplace li{padding:2px 0}
+.tplace{margin:4px 0;padding-left:24px}.tplace>li{padding:2px 0}.tplace summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:4px;list-style:none}.tplace summary::-webkit-details-marker{display:none}.tplace summary::after{content:'›';margin-left:auto;color:var(--muted);transition:transform .15s}.tplace details[open] summary::after{transform:rotate(90deg)}.tmem{margin:0 0 6px;padding-left:22px;font-size:14px}.tmem li{padding:2px 0}
 .brkbox{border:2px solid var(--warn);border-radius:12px;padding:10px 12px;margin:10px 0;display:grid;gap:6px}.brkbox.same{border-color:var(--line,#444);border-width:1px}.brkbox .ph{font-size:15px}
 .swap{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:15px}
 .swap span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2010,13 +2011,17 @@ function copyText(id){
 }
 
 /* ---------- mini tournament (2.38): balanced teams, a timed round robin, then finals ---------- */
-const TOUR_COL=[['Red','#ef4444'],['Blue','#3b82f6'],['Green','#22c55e'],['Yellow','#eab308'],['White','#f8fafc'],['Black','#111827'],['Orange','#f97316'],['Purple','#a855f7'],['Pink','#ec4899'],['Grey','#94a3b8']];
-const TOUR_DEF={size:3,courts:2,total:40,turn:2,rr:1,po:'both',simple:0};
+const TOUR_COL=[['Red','#ef4444'],['Blue','#3b82f6'],['Green','#22c55e'],['Yellow','#eab308'],['White','#f8fafc'],['Black','#111827'],['Orange','#f97316'],['Purple','#a855f7'],['Pink','#ec4899'],['Grey','#94a3b8'],['Navy','#1e3a8a'],['Maroon','#7f1d1d'],['Teal','#14b8a6'],['Gold','#ca8a04'],['Sky','#7dd3fc']];
+const TOUR_NICK=['Hawks','Celtics','Nets','Hornets','Bulls','Cavaliers','Mavericks','Nuggets','Pistons','Warriors','Rockets','Pacers','Clippers','Lakers','Grizzlies','Heat','Bucks','Timberwolves','Pelicans','Knicks','Thunder','Magic','76ers','Suns','Trail Blazers','Kings','Spurs','Raptors','Jazz','Wizards'];
+function tNick(used){const f=TOUR_NICK.filter(n=>!used.includes(n));return f[Math.floor(Math.random()*f.length)]||'Team'}
+const TOUR_DEF={size:3,courts:2,total:40,turn:2,rr:1,po:'final',third:1,seq:0,simple:0};
+const tnorm=c=>c.po==='both'?{...c,po:'final',third:1}:c;   // 2.38.0 saved "Final + 3rd" as po:'both'
 const tour=()=>S.match&&S.match.tour||null;
-const tcfg=()=>{const t=tour();return t&&t.cfg?t.cfg:{...TOUR_DEF,...(S.config.tour||{})}};   // frozen once the tournament starts
+const tcfg=()=>{const t=tour();return tnorm(t&&t.cfg?t.cfg:{...TOUR_DEF,...(S.config.tour||{})})};   // frozen once the tournament starts
 const TW=t=>5-t;   // strength: T1 4 … T4 1
 const halfMin=g=>g<1?'½':Math.floor(g)+(g%1?'½':'');
-const tdot=i=>`<i class="tdot" style="background:${(TOUR_COL[i]||TOUR_COL[0])[1]}"></i>`;
+const tCol=i=>{const t=tour(),tm=t&&t.teams&&t.teams[i];return TOUR_COL[tm&&tm.c!=null?tm.c:i]||TOUR_COL[0]};
+const tdot=i=>`<i class="tdot" style="background:${tCol(i)[1]}"></i>`;
 const tTeam=i=>{const t=tour();return i==null?'?':t.teams[i].n};
 function tourOn(){
   if(S.started){toast('The game has started: finish it first');return}
@@ -2042,8 +2047,12 @@ function tourRR(T){const c=tcfg(),pairs=[],L=T%2?T+1:T,arr=[...Array(L).keys()];
     rem.slice().sort((x,y)=>sc(x)-sc(y)||x.i-y.i).forEach(x=>{if(r.length<+c.courts&&!used.has(x.p[0])&&!used.has(x.p[1])){r.push(x);used.add(x.p[0]);used.add(x.p[1])}});
     r.forEach(x=>{last[x.p[0]]=last[x.p[1]]=rounds.length});rem=rem.filter(x=>!r.includes(x));rounds.push(r.map(x=>x.p))}
   return rounds}
-const tourPO=T=>{const po=tcfg().po;return T<3||po==='none'?[]:T>=4&&po==='both'?['3rd','final']:['final']};
-const poRounds=T=>{const n=tourPO(T).length;return n===2&&+tcfg().courts<2?2:n};
+// the knockout rounds after the round robin, as lists of games played at once: semis (1v4, 2v3), then the final and the 3rd-place game
+function tourKO(T){const c=tcfg(),two=+c.courts>=2,R=[];if(T<3||c.po==='none')return R;
+  if(c.po==='semis'&&T>=4){if(two)R.push(['sf1','sf2']);else R.push(['sf1'],['sf2'])}
+  if(+c.third&&T>=4){if(two&&!+c.seq)R.push(['final','3rd']);else R.push(['3rd'],['final'])}else R.push(['final']);   // one after the other: the final last
+  return R}
+const poRounds=T=>tourKO(T).length;
 function tourTime(T){const c=tcfg(),R=tourRR(T).length+poRounds(T);return {R,g:Math.max(0,Math.floor((c.total-(R-1)*c.turn)/R*2)/2)}}
 // the two ways to split when the numbers don't divide: extras as lower-tier subs, or more (smaller) teams
 function tourOpts(){const n=tourPlayers().length,k=+tcfg().size,o=[],a=Math.floor(n/k),e=n-a*k,b=Math.ceil(n/k);
@@ -2081,7 +2090,8 @@ function tourSplit(opt){
   const m=Math.min(...cands.map(x=>x.o)),ok=cands.filter(x=>x.o<=m+0.01);
   return {opt:o.opt,teams:ok[Math.floor(Math.random()*ok.length)].teams}}
 function tourMake(){const t=tour(),r=tourSplit(t.opt);if(!r){toast('Not enough players for two teams');return}
-  t.opt=r.opt;t.k=+tcfg().size;t.teams=r.teams.map((x,i)=>({n:(TOUR_COL[i]||['Team '+(i+1)])[0],ids:x.ids,subs:x.subs}));ui.tsel=null;
+  const old=t.teams&&t.teams.length===r.teams.length?t.teams:null,used=[];   // a shuffle keeps each team's nickname and colour
+  t.opt=r.opt;t.k=+tcfg().size;t.teams=r.teams.map((x,i)=>{const n=old?old[i].n:tNick(used);used.push(n);return {n,c:old&&old[i].c!=null?old[i].c:i%TOUR_COL.length,ids:x.ids,subs:x.subs}});ui.tsel=null;
   log('TOURNAMENT: '+t.teams.length+' teams made ('+t.k+'v'+t.k+')');save();render()}
 function tourTeamsOk(){const t=tour();if(!t||!t.teams)return false;if(t.games)return true;
   const ids=new Set(tourPlayers().map(p=>p.id)),tids=t.teams.flatMap(x=>x.ids.concat(x.subs));
@@ -2090,11 +2100,11 @@ function tourSel(id){const t=tour();if(!t||t.games||!t.teams)return;
   if(!ui.tsel||ui.tsel===id){ui.tsel=ui.tsel===id?null:id;render();return}
   const find=x=>{for(const tm of t.teams)for(const k of ['ids','subs']){const i=tm[k].indexOf(x);if(i>=0)return [tm[k],i]}};
   const [A,i]=find(ui.tsel),[B,j]=find(id);[A[i],B[j]]=[B[j],A[i]];ui.tsel=null;save();render()}
-function tourStart(){const t=tour();if(!tourTeamsOk())return;const T=t.teams.length,c=tcfg(),rr=tourRR(T),po=tourPO(T),tt=tourTime(T);
+function tourStart(){const t=tour();if(!tourTeamsOk())return;const T=t.teams.length,c=tcfg(),rr=tourRR(T),tt=tourTime(T);
   if(tt.g<2){toast('Games would be under 2 minutes: add time, fewer teams, or play each other once');return}
   const G=[],mk=(r,court,st,a=null,b=null)=>({r,court,st,a,b,sa:0,sb:0,done:false});
   rr.forEach((r,ri)=>r.forEach(([a,b],ci)=>G.push(mk(ri,ci+1,'rr',a,b))));let r=rr.length;
-  if(po.length===2&&+c.courts>=2)G.push(mk(r,1,'final'),mk(r,2,'3rd'));else po.forEach(s=>G.push(mk(r++,1,s)));
+  tourKO(T).forEach(K=>{K.forEach((st,ci)=>G.push(mk(r,ci+1,st)));r++});
   t.cfg={...c};t.games=G;t.R=Math.max(...G.map(g=>g.r))+1;t.g=tt.g;t.cur=0;t.clk={left:tt.g*60,run:false,at:0};t.undo=[];t.tc=1;t.ended=false;
   log('TOURNAMENT start: '+T+' teams, '+t.R+' rounds of '+halfMin(t.g)+' min');save();render();window.scrollTo(0,0)}
 function tourTick(){const t=tour();if(!t||!t.clk||!t.clk.run)return false;const now=Date.now();t.clk.left=Math.max(0,t.clk.left-Math.max(0,(now-t.clk.at)/1000));t.clk.at=now;
@@ -2107,26 +2117,30 @@ function tourUndo(){const t=tour(),u=t&&t.undo.pop();if(!u)return;const g=t.game
 function tourTable(){const t=tour(),r=t.teams.map((x,i)=>({i,p:0,w:0,d:0,l:0,pf:0,pa:0}));
   (t.games||[]).filter(g=>g.st==='rr'&&g.done).forEach(g=>{const A=r[g.a],B=r[g.b];A.p++;B.p++;A.pf+=g.sa;A.pa+=g.sb;B.pf+=g.sb;B.pa+=g.sa;if(g.sa>g.sb){A.w++;B.l++}else if(g.sa<g.sb){B.w++;A.l++}else{A.d++;B.d++}});
   return r.sort((x,y)=>(2*y.w+y.d)-(2*x.w+x.d)||(y.pf-y.pa)-(x.pf-x.pa)||y.pf-x.pf||x.i-y.i)}
-function tourSeed(){const t=tour();if(t.games.some(g=>g.st==='rr'&&!g.done))return;const s=tourTable();
-  t.games.filter(g=>g.st!=='rr'&&!g.done).forEach(g=>{const [x,y]=g.st==='final'?[s[0],s[1]]:[s[2],s[3]];g.a=x?x.i:null;g.b=y?y.i:null})}
+function tourSeed(){const t=tour(),G=t.games,by=st=>G.find(g=>g.st===st),set=(g,a,b)=>{if(g&&!g.done){g.a=a??null;g.b=b??null}};
+  G.filter(g=>g.st!=='rr'&&!g.done).forEach(g=>{g.a=g.b=null});if(G.some(g=>g.st==='rr'&&!g.done))return;
+  const s=tourTable().map(r=>r.i),f1=by('sf1'),f2=by('sf2');
+  if(f1){set(f1,s[0],s[3]);set(f2,s[1],s[2]);
+    if(f1.done&&f2&&f2.done){const W=g=>g.sa>g.sb?g.a:g.b,L=g=>g.sa>g.sb?g.b:g.a;set(by('final'),W(f1),W(f2));set(by('3rd'),L(f1),L(f2))}}
+  else{set(by('final'),s[0],s[1]);set(by('3rd'),s[2],s[3])}}
 function tourFinish(){const t=tour();if(!t||!t.games||t.ended)return;tourTick();const G=t.games.filter(g=>g.r===t.cur);
-  const lvl=G.find(g=>g.st!=='rr'&&g.sa===g.sb);if(lvl){toast((lvl.st==='final'?'The final':'The 3rd-place game')+' is level: play on, next basket wins');return}
+  const lvl=G.find(g=>g.st!=='rr'&&g.sa===g.sb);if(lvl){toast(({final:'The final','3rd':'The 3rd-place game',sf1:'Semi-final 1',sf2:'Semi-final 2'})[lvl.st]+' is level: play on, next basket wins');return}
   G.forEach(g=>g.done=true);log('TOURNAMENT round '+(t.cur+1)+': '+G.map(g=>tTeam(g.a)+' '+g.sa+'–'+g.sb+' '+tTeam(g.b)).join(', '));
   t.cur++;t.undo=[];t.clk={left:t.g*60,run:false,at:0};
   if(t.cur>=t.R){t.ended=true;log('TOURNAMENT over: '+tPlaces().map((i,k)=>(k+1)+'. '+tTeam(i)).join(', '))}else tourSeed();
   releaseWake();save();render();window.scrollTo(0,0)}
 function tourBack(){const t=tour();if(!t||!t.games||!t.cur)return;t.cur--;t.ended=false;t.games.filter(g=>g.r===t.cur).forEach(g=>g.done=false);
-  if(t.games.some(g=>g.st==='rr'&&!g.done))t.games.filter(g=>g.st!=='rr').forEach(g=>{g.a=g.b=null});
+  tourSeed();
   t.clk={left:0,run:false,at:0};t.undo=[];log('TOURNAMENT: back to round '+(t.cur+1));save();render()}
 function tourEnd(){const t=tour();if(!t||!t.games)return;t.clk.run=false;t.ended=true;ui.sheet=null;log('TOURNAMENT ended early after round '+t.cur);releaseWake();save();render()}
 function tPlaces(){const t=tour(),tab=tourTable().map(r=>r.i),f=t.games.find(g=>g.st==='final'&&g.done),th=t.games.find(g=>g.st==='3rd'&&g.done),out=[];
   const w=g=>g.sa>g.sb?[g.a,g.b]:[g.b,g.a];if(f)out.push(...w(f));if(th)out.push(...w(th));return out.concat(tab.filter(i=>!out.includes(i)))}
-const stageName=s=>({rr:'',final:'🏆 Final','3rd':'🥉 3rd place'})[s];
+const stageName=s=>({rr:'',final:'🏆 Final','3rd':'🥉 3rd place',sf1:'Semi-final 1',sf2:'Semi-final 2'})[s];
 function tourSchedHtml(){const t=tour(),c=tcfg(),gl=t.games?t.g:tourTime(t.teams.length).g;let rows;
   if(t.games)rows=[...Array(t.R).keys()].map(r=>t.games.filter(g=>g.r===r).sort((a,b)=>a.court-b.court));
-  else{const T=t.teams.length,rr=tourRR(T),po=tourPO(T);rows=rr.map(r=>r.map(([a,b],i)=>({st:'rr',a,b,court:i+1})));
-    if(po.length===2&&+c.courts>=2)rows.push([{st:'final',court:1},{st:'3rd',court:2}]);else po.forEach(s=>rows.push([{st:s,court:1}]))}
-  const nm=(g,s)=>g[s]==null?(g.st==='final'?(s==='a'?'1st':'2nd'):(s==='a'?'3rd':'4th')):tdot(g[s])+esc(tTeam(g[s]));
+  else{const T=t.teams.length;rows=tourRR(T).map(r=>r.map(([a,b],i)=>({st:'rr',a,b,court:i+1})));tourKO(T).forEach(K=>rows.push(K.map((st,i)=>({st,court:i+1}))))}
+  const sf=rows.some(G=>G.some(g=>g.st==='sf1')),TBD={sf1:['1st','4th'],sf2:['2nd','3rd'],final:sf?['Winner SF1','Winner SF2']:['1st','2nd'],'3rd':sf?['Loser SF1','Loser SF2']:['3rd','4th']};
+  const nm=(g,s)=>g[s]==null?TBD[g.st][s==='a'?0:1]:tdot(g[s])+esc(tTeam(g[s]));
   return `<div class="tsched">${rows.map((G,r)=>{const at=r*(gl+ +c.turn);
     return `<div class="tsr${t.games&&r===t.cur&&!t.ended?' now':''}${t.games&&r<t.cur?' past':''}"><span class="muted small">R${r+1} · ${Math.floor(at)}:${at%1?'30':'00'}</span><span>${G.map(g=>(g.st!=='rr'?stageName(g.st)+': ':'')+nm(g,'a')+(g.done?` <b>${g.sa}–${g.sb}</b> `:' v ')+nm(g,'b')+(+c.courts>1?` <span class="muted small">C${g.court}</span>`:'')).join('<br>')}</span></div>`}).join('')}</div>
     <p class="muted small">${t.R||rows.length} rounds of ${halfMin(gl)} min, ${c.turn} min between. Times are from the first tip-off.</p>`}
@@ -2135,7 +2149,7 @@ function tMix(x){const all=x.ids.concat(x.subs),pl=Object.fromEntries(tourPlayer
   return tc.map((n,i)=>n?'T'+(i+1)+'×'+n:'').filter(Boolean).join(' ')+(g?' · '+g+'G':'')+(f?' · '+f+'F':'')+(b?' · '+b+' BH':'')}
 function tourTeamsHtml(edit){const t=tour(),pl=Object.fromEntries(tourPlayers().map(p=>[p.id,p]));
   const row=(id,sub)=>{const p=pl[id]||{},tier=tTier(id);return `<button class="tpl${ui.tsel===id?' sel':''}" data-act="tsel:${id}" ${edit?'':'disabled'}><span class="tn">${tName(id)}</span>${sub?'<span class="muted small">sub</span>':''}${p.pos?`<span class="muted small">${posLbl(p.pos)}</span>`:''}${p.bh?'<span class="muted small">BH</span>':''}<span class="tier t${tier}">T${tier}</span></button>`};
-  return `<div class="tteams">${t.teams.map((x,i)=>`<div class="tteam"><div class="tth">${tdot(i)}<b>${esc(x.n)}</b></div><span class="muted small">${tMix(x)}</span>${x.ids.map(id=>row(id,false)).join('')}${x.subs.map(id=>row(id,true)).join('')}</div>`).join('')}</div>`}
+  return `<div class="tteams">${t.teams.map((x,i)=>`<div class="tteam"><button class="tth" data-act="tteam:${i}" aria-label="${esc(x.n)}: colour and nickname">${tdot(i)}<b>${esc(x.n)}</b><span class="muted small tedit">✎</span></button><span class="muted small">${tMix(x)}</span>${x.ids.map(id=>row(id,false)).join('')}${x.subs.map(id=>row(id,true)).join('')}</div>`).join('')}</div>`}
 function tourSetupView(){const t=tour(),c=tcfg(),pl=tourPlayers(),O=tourOpts(),o=O.find(x=>x.opt===t.opt)||O[0],ok=tourTeamsOk();
   const seg=(k,vals,lbl)=>`<div class="seg">${vals.map(v=>`<button data-act="tcfg:${k}:${v}" aria-pressed="${String(c[k])===String(v)}">${lbl?lbl(v):v}</button>`).join('')}</div>`;
   return `<h2>🏆 Mini tournament</h2><p class="muted small" style="margin-top:-6px">Teams balanced by tier, guards and forwards, and ball-handlers. Everyone plays everyone, then the finals. A practice: nothing goes into the season. <button class="btn sm ghost" data-act="sheet:gameday">Back to a game</button></p>
@@ -2145,7 +2159,9 @@ function tourSetupView(){const t=tour(),c=tcfg(),pl=tourPlayers(),O=tourOpts(),o
   <div class="field"><label>Time we have</label>${seg('total',[20,30,40,45,60],v=>v+' min')}</div>
   <div class="field"><label>Between games</label>${seg('turn',[1,2,3],v=>v+' min')}</div>
   <div class="field"><label>Each pair plays</label>${seg('rr',[1,2],v=>v===1?'Once':'Twice')}</div>
-  <div class="field"><label>Finals</label>${seg('po',['both','final','none'],v=>({both:'Final + 3rd',final:'Final',none:'None'})[v])}<span class="muted small">After the round robin: 1st v 2nd${c.po==='both'?', 3rd v 4th':''}.</span></div>
+  <div class="field"><label>Knockout</label>${seg('po',['final','semis','none'],v=>({final:'Final',semis:'Semis + final',none:'None'})[v])}<span class="muted small">${c.po==='semis'?'After the round robin: 1st v 4th and 2nd v 3rd, the winners meet in the final. Needs 4 teams.':c.po==='final'?'After the round robin: 1st v 2nd.':'The round-robin table decides it.'}</span>
+    ${c.po!=='none'?`<label style="margin-top:6px">3rd-place game</label>${seg('third',[1,0],v=>v?'Yes':'No')}<span class="muted small">${c.po==='semis'?'The two semi-final losers.':'3rd v 4th.'} Needs 4 teams.</span>`:''}
+    ${c.po!=='none'&&+c.third&&+c.courts>1?`<label style="margin-top:6px">Final and 3rd place</label>${seg('seq',[0,1],v=>v?'One after the other':'At once')}<span class="muted small">${+c.seq?'3rd place first, so everyone watches the final.':'Side by side on the two courts.'}</span>`:''}</div>
   <div class="field"><label>Scoring</label>${seg('simple',[0,1],v=>v?'Simple 1 · 2':'Standard 1 · 2 · 3')}<span class="muted small">${+c.simple?'1 for a basket inside the arc or a free throw, 2 from outside.':'1 a free throw, 2 a basket, 3 from outside.'}</span></div>
   </div>
   <h3>Players: ${pl.length}</h3><p class="muted small">${availList().length} from the squad (who’s here is on the <button class="btn sm ghost" data-act="sheet:gameday">Game-day sheet</button>)${t.guests.length?' + '+t.guests.length+' guest'+(t.guests.length>1?'s':''):''}.</p>
@@ -2168,12 +2184,12 @@ function tourTableHtml(){const T=tourTable();if(!T.some(r=>r.p))return '';
 function tourRunView(){const t=tour(),c=t.cfg,simple=!!+c.simple;
   if(t.ended){const pl=tPlaces(),w=pl[0];
     return `<h2>🏆 ${esc(tTeam(w))} win!</h2><div class="gsec"><div class="tth">${tdot(w)}<b>${esc(tTeam(w))}</b></div><span>${t.teams[w].ids.concat(t.teams[w].subs).map(tName).join(', ')}</span></div>
-    <h3>Final placings</h3><ol class="tplace">${pl.map(i=>`<li>${tdot(i)}${esc(tTeam(i))}</li>`).join('')}</ol>${tourTableHtml()}<h3>Results</h3>${tourSchedHtml()}
+    <h3>Final placings</h3><p class="muted small" style="margin-top:-4px">Tap a team to see its players.</p><ol class="tplace">${pl.map(i=>`<li><details><summary>${tdot(i)}<b>${esc(tTeam(i))}</b> <span class="muted small">${t.teams[i].ids.length+t.teams[i].subs.length} players</span></summary><ul class="tmem">${t.teams[i].ids.map(id=>`<li>${tName(id)}</li>`).join('')}${t.teams[i].subs.map(id=>`<li>${tName(id)} <span class="muted small">sub</span></li>`).join('')}</ul></details></li>`).join('')}</ol>${tourTableHtml()}<h3>Results</h3>${tourSchedHtml()}
     <textarea id="tourwa" readonly hidden>${esc(tourText())}</textarea>
     <div class="pbtns" style="margin-top:8px"><button class="btn pri" data-act="copy:tourwa">Copy for WhatsApp</button><button class="btn" data-act="tagain">Again, same teams</button><button class="btn" data-act="tnew">New teams</button>${t.cur?`<button class="btn ghost" data-act="tback">↩ Reopen the last round</button>`:''}<button class="btn ghost" data-act="practice:0">Back to a normal game</button></div>`}
   const G=t.games.map((g,i)=>({...g,i})).filter(g=>g.r===t.cur).sort((a,b)=>a.court-b.court),tc=G.some(g=>g.court===t.tc)?t.tc:G[0].court;
   const playing=new Set(G.flatMap(g=>[g.a,g.b])),rest=t.teams.map((_,i)=>i).filter(i=>!playing.has(i)),left=t.clk.left,run=t.clk.run;
-  const fin=G.every(g=>g.st!=='rr')?(G.length>1?'Finals':stageName(G[0].st)):'';
+  const fin=G.every(g=>g.st!=='rr')?(G.length>1?(G.every(g=>/^sf/.test(g.st))?'Semi-finals':'Finals'):stageName(G[0].st)):'';
   return `<h2 style="margin-bottom:0">🏆 Round ${t.cur+1} of ${t.R}${fin?' · '+fin:''}</h2>
   <button id="tclk" class="clock ${run?'run':'stop'}" data-act="tclock" aria-label="Game clock"><div class="digits">${mmss(left)}</div><div class="state">${run?'Running · tap to pause':left<=0?'Time up':left>=t.g*60-0.5?'Tap to start · '+halfMin(t.g)+' min':'Paused · tap to run'}</div></button>
   <div class="cloaux"><button class="btn ghost" data-act="tclkreset" ${run||left>=t.g*60-0.5?'disabled':''}>↺ Reset clock</button><button class="btn ghost" data-act="sheet:tend">End early</button></div>
@@ -2186,15 +2202,15 @@ function tourRunView(){const t=tour(),c=t.cfg,simple=!!+c.simple;
 function viewTour(){return tour().games?tourRunView():tourSetupView()}
 function tourText(){const t=tour();if(!t||!t.teams)return '';const c=tcfg();
   let s='🏆 '+tfull().toUpperCase()+' — '+c.size+'v'+c.size+' MINI TOURNAMENT\n📅 '+S.match.date+' · '+t.teams.length+' teams'+(t.g?' · '+halfMin(t.g)+' min games':'')+'\n\n';
-  t.teams.forEach(x=>s+=x.n+': '+x.ids.concat(x.subs).map(tNameTxt).join(', ')+'\n');
+  t.teams.forEach((x,i)=>s+=x.n+' ('+tCol(i)[0]+'): '+x.ids.concat(x.subs).map(tNameTxt).join(', ')+'\n');
   if(t.games){const done=t.games.filter(g=>g.done);
-    if(done.length){s+='\nRESULTS\n';[...Array(t.R).keys()].forEach(r=>{const G=done.filter(g=>g.r===r);if(G.length)s+=G.map(g=>(g.st==='rr'?'R'+(r+1):g.st==='final'?'🏆 Final':'🥉 3rd place')+': '+tTeam(g.a)+' '+g.sa+'–'+g.sb+' '+tTeam(g.b)).join('\n')+'\n'})}
+    if(done.length){s+='\nRESULTS\n';[...Array(t.R).keys()].forEach(r=>{const G=done.filter(g=>g.r===r);if(G.length)s+=G.map(g=>(g.st==='rr'?'R'+(r+1):stageName(g.st))+': '+tTeam(g.a)+' '+g.sa+'–'+g.sb+' '+tTeam(g.b)).join('\n')+'\n'})}
     const T=tourTable();if(T.some(r=>r.p))s+='\nTABLE\n'+T.map((r,k)=>(k+1)+'. '+tTeam(r.i)+'  W'+r.w+' D'+r.d+' L'+r.l+'  '+(r.pf-r.pa>0?'+':'')+(r.pf-r.pa)).join('\n')+'\n';
     if(t.ended)s+='\n🏆 Winners: '+tTeam(tPlaces()[0])+'\n'}
   return s}
 function tourAct(k,id,v){const t=tour();if(!t)return;
   switch(k){
-    case 'tcfg':{if(t.games)break;const c={...TOUR_DEF,...(S.config.tour||{})};c[id]=id==='po'?v:+v;S.config.tour=c;break}
+    case 'tcfg':{if(t.games)break;const c=tnorm({...TOUR_DEF,...(S.config.tour||{})});c[id]=id==='po'?v:+v;S.config.tour=c;break}
     case 'topt':t.opt=id;t.teams=null;break;
     case 'tmake':tourMake();return;
     case 'tsel':tourSel(id);return;
@@ -2202,6 +2218,9 @@ function tourAct(k,id,v){const t=tour();if(!t)return;
     case 'tgt':{const g=t.guests.find(x=>x.id===id);if(g)g.tier=Math.max(1,Math.min(4,+v||2));break}
     case 'tgdel':if(t.games)return;t.guests=t.guests.filter(x=>x.id!==id);break;
     case 'tstart':tourStart();return;
+    case 'tteam':if(!t.teams||!t.teams[+id])return;ui.sheet='tteam';ui.sheetId=+id;renderSheet();return;
+    case 'tcol':{const tm=t.teams&&t.teams[+id],c=+v;if(!tm||!TOUR_COL[c])return;const o=t.teams.find(x=>x!==tm&&x.c===c);if(o)o.c=tm.c;tm.c=c;break}   // taken by another team: they swap
+    case 'tnick':{const tm=t.teams&&t.teams[+id];if(!tm)return;tm.n=tNick(t.teams.map(x=>x.n));break}
     case 'tclock':tourClock();return;
     case 'tclkreset':if(t.clk&&!t.clk.run)t.clk.left=t.g*60;break;
     case 'tsc':{const [gi,side]=String(id).split('.');tourScore(gi,side,+v);return}
@@ -2860,6 +2879,11 @@ function renderSheet(){
     const p=P(ui.sheetId);
     h=p?`<h2>Remove #${p.num??'?'} ${esc(p.name)}?</h2><p class="muted">They come off the squad list for good. Their minutes from past games stay in the season table. If they're only missing one game, mark them <b>Out</b> instead.</p>
     <div class="stack"><button class="btn danger" data-act="delp:${p.id}">Yes, remove them</button><button class="btn ghost" data-act="close">Cancel</button></div>`:'<button class="btn ghost" data-act="close">Close</button>';
+  }else if(ui.sheet==='tteam'){
+    const t=tour(),i=ui.sheetId,tm=t&&t.teams&&t.teams[i];
+    h=tm?`<h2>${tdot(i)}${esc(tm.n)}</h2><p class="muted small">Pick the bib colour. A colour another team has swaps with them.</p>
+    <div class="tcols">${TOUR_COL.map(([nm,hex],c)=>{const o=t.teams.findIndex(x=>x.c===c);return `<button class="tcol" data-act="tcol:${i}:${c}" aria-pressed="${tm.c===c}" aria-label="${nm}"><i style="background:${hex}"></i><span>${nm}</span>${o>=0&&o!==i?`<span class="muted small">${esc(t.teams[o].n)}</span>`:''}</button>`}).join('')}</div>
+    <div class="stack" style="margin-top:10px"><button class="btn" data-act="tnick:${i}">🎲 New nickname</button><button class="btn pri" data-act="close">Done</button></div>`:'<button class="btn ghost" data-act="close">Close</button>';
   }else if(ui.sheet==='tend'){
     h=`<h2>End the tournament now?</h2><p class="muted">The games played so far stay in the results and the table. Games not played are dropped.</p>
     <div class="stack"><button class="btn danger" data-act="tendgo">Yes, end it</button><button class="btn ghost" data-act="close">Keep playing</button></div>`;
@@ -2937,7 +2961,7 @@ function chgMoveHtml(){
     <div class="grid2" style="margin-top:8px"><input id="chgv" type="text" inputmode="numeric" placeholder="went on at mm:ss" style="min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px"><button class="btn" data-act="chgset">Move</button></div>
     <p class="note">Between ${mmss(L.hi)}${(()=>{const C=chgList(),p=C.length>1?C[C.length-2].c:len();return L.hi>=p-0.5?' ('+(C.length>1?'the change before':'start of '+qLabel(S.period))+')':''})()} and ${mmss(L.lo)}${L.lo<=S.clockSeconds+0.5?' (now)':''}.</p>`}
 /* ---------- debug trace: every engine action + what the app believed afterwards ---------- */
-const APP_VERSION='2.38.0 · 2026-12-07';
+const APP_VERSION='2.39.1 · 2026-12-07';
 let dbgDepth=0;
 function dbgInit(){S.debug={app:APP_VERSION,created:new Date().toISOString(),start:{config:JSON.parse(JSON.stringify(S.config)),roster:JSON.parse(JSON.stringify(S.roster)),closersIds:S.closersIds.slice(),periods:S.periods.slice(),focus:S.match.focus||null,scrim:S.match.scrim||0,owed:JSON.parse(JSON.stringify(seasonOwed()))},ev:[]}}
 const ids2n=a=>(a||[]).map(id=>{const p=P(id);return p?p.num:id});
@@ -3020,7 +3044,7 @@ window.addEventListener&&window.addEventListener('error',e=>dbg('error',[String(
 /* ---------- events ---------- */
 function act(a,e){
   const [k,id,v]=a.split(':');
-  if(/^t(cfg|opt|make|sel|gadd|gt|gdel|start|clock|clkreset|sc|undo|track|fin|back|endgo|again|new)$/.test(k)){tourAct(k,id,v);return}
+  if(/^t(cfg|opt|make|sel|gadd|gt|gdel|start|clock|clkreset|sc|undo|track|fin|back|endgo|again|new|team|col|nick)$/.test(k)){tourAct(k,id,v);return}
   switch(k){
     case 'tab':ui.tab=id;ui.pendingOut=null;render();window.scrollTo(0,0);break;
     case 'clock':if(S.finished)break;if(!S.started||S.clockSeconds>0)toggleClock();else openBreak(),render();break;
